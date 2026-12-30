@@ -32,7 +32,7 @@ Owner username: `nadim19686`. In the game, the owner sees an **OWNER** button. T
 
 - `help` — command list
 - `day`, `night`, `noon`, `sunset` — change time
-- `rain`, `clear` — set weather attribute (visual rain still needs a renderer)
+- `rain`, `clear` — set the weather attribute consumed by the local rain-and-fog renderer
 - `announce message` — announce to the server
 - `gift username amount` — add Credits to an online player
 - `setcredits username amount` — set online player's Credits
@@ -58,7 +58,7 @@ Player Credits are stored with DataStoreService and autosaved every 60 seconds, 
 
 ## Important limitations
 
-Roblox Studio is officially available for Windows and macOS, not as a native Android app. These scripts have not yet been assembled or playtested in Roblox Studio. NPC, vehicle, weather and admin systems are prototypes; test them in Studio before publishing. The admin weather commands currently set a Workspace attribute; a weather visual system still needs to consume that attribute.
+Roblox Studio is officially available for Windows and macOS, not as a native Android app. These scripts have not yet been assembled or playtested in Roblox Studio. NPC, vehicle, weather and admin systems are prototypes; test them in Studio before publishing. Weather visuals are rendered locally on each player's client; mobile performance still needs Studio testing.
 
 
 ## Native Roblox player avatars
@@ -100,7 +100,7 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Add `src/WildWorldHomesPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
 - Players can open the **HOMES** phone button to buy a Starter Home (5,000 Credits), upgrade to a Family House (15,000 total), then a Luxury Villa (50,000 total).
 - Home ownership is stored as `homeTier` in the same `WildWorldCareer_V2` DataStore record as the Bank balance. The home purchase transaction deducts Credits and records ownership atomically. Players can use **GO TO MY HOME** to teleport to their current home while it is loaded in the server.
-- Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. The homes are prototype blockout builds; detailed interiors and custom furniture placement are future work.
+- Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. Homes now have a floor, separate walls, roof and an owner-controlled front door prompt. Interior layout and collision behaviour still need Studio testing.
 - All home prices use fictional in-game Credits only. DataStore access must be enabled for Studio testing.
 
 

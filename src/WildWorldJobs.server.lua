@@ -152,6 +152,14 @@ local jobs = {
     {id="office", title="Office Assistant", reward=120, start=Vector3.new(-150, 1, 30), finish=Vector3.new(-120, 1, -105), description="Complete the office document run at the School office."},
     {id="mall", title="Mall Staff", reward=130, start=Vector3.new(150, 1, 30), finish=Vector3.new(120, 1, 105), description="Restock a parcel at the Market loading desk."},
     {id="airport", title="Airport Crew", reward=170, start=Vector3.new(220, 1, 205), finish=Vector3.new(285, 1, 170), description="Deliver the flight paperwork to the control tower."},
+    {id="ticket", title="Airport Ticket Agent", reward=155, start=Vector3.new(175, 1, 205), finish=Vector3.new(220, 1, 180), description="Take the passenger documents to the terminal check-in desk."},
+    {id="baggage", title="Baggage Handler", reward=145, start=Vector3.new(265, 1, 205), finish=Vector3.new(225, 1, 115), description="Move the luggage delivery to the airport loading area."},
+    {id="ground", title="Airport Ground Staff", reward=195, start=Vector3.new(290, 1, 220), finish=Vector3.new(285, 1, 170), description="Deliver ground-service equipment to the control tower."},
+    {id="reception", title="Office Receptionist", reward=125, start=Vector3.new(-175, 1, 45), finish=Vector3.new(-120, 1, -105), description="Deliver the visitor register to the school administration office."},
+    {id="accountant", title="Office Accountant", reward=165, start=Vector3.new(-125, 1, 45), finish=Vector3.new(0, 1, -155), description="Take the office accounts file to the WILD WORLD Bank."},
+    {id="cashier", title="Mall Cashier", reward=135, start=Vector3.new(175, 1, 45), finish=Vector3.new(120, 1, 105), description="Deliver the cash report to the market loading desk."},
+    {id="stock", title="Mall Stock Manager", reward=155, start=Vector3.new(125, 1, 45), finish=Vector3.new(190, 1, 185), description="Move the stock inventory report to the City Mall taxi stand."},
+    {id="foodcourt", title="Food Court Staff", reward=140, start=Vector3.new(175, 1, -45), finish=Vector3.new(120, 1, 105), description="Deliver food supplies to the market service entrance."},
     {id="farm", title="Farm Worker", reward=110, start=Vector3.new(-275, 1, 245), finish=Vector3.new(-275, 1, 165), description="Take the harvest crate to the farm field."},
 }
 

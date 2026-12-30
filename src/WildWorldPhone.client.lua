@@ -100,7 +100,13 @@ start.Activated:Connect(function() if not selected then status.Text="First selec
 stop.Activated:Connect(function() remote:FireServer("stop") end)
 remote.OnClientEvent:Connect(function(kind,a,b,c)
     if kind=="jobs" then showJobs(a,b,c)
-    elseif kind=="notice" then status.Text=tostring(a) end
+    elseif kind=="notice" then status.Text=tostring(a)
+    elseif kind=="openPhone" then
+        panel.Visible=true
+        updateSummary()
+        status.Text=tostring(a or "Career advisor: choose a career from the list.")
+        remote:FireServer("getJobs")
+    end
 end)
 RunService.RenderStepped:Connect(function()
     local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")

@@ -12,6 +12,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
 3. Put these as **LocalScripts** in `StarterPlayer > StarterPlayerScripts`:
    - `src/WildWorldMobileControls.client.lua`
    - `src/WildWorldAdminPanel.client.lua`
+   - `src/WildWorldNotifications.client.lua`
 4. Test in Roblox Studio before publishing.
 
 ## In-game owner admin panel

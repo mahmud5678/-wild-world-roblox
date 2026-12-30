@@ -13,7 +13,8 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WildWorldMobileControls.client.lua`
    - `src/WildWorldAdminPanel.client.lua`
    - `src/WildWorldNotifications.client.lua`
-4. Test in Roblox Studio before publishing.
+4. In **Game Settings → Security**, enable **Enable Studio Access to API Services** for Studio data-save testing (use a separate test experience where possible).
+5. Test in Roblox Studio before publishing.
 
 ## In-game owner admin panel
 
@@ -35,13 +36,13 @@ Owner username: `nadim19686`. In the game, the owner sees an **OWNER** button. T
 - `tournament winner username`
 - `tournament cancel`
 
-Gift and tournament Credits currently live only in session leaderstats and reset between sessions. Tournament winner selection is manual. Commands affect the current server only.
+Player Credits are stored with DataStoreService and autosaved every 60 seconds, on leave, and during server shutdown. DataStore access must be enabled for Studio testing; failed data loads stop the player from joining rather than overwrite their saved balance. Tournament winner selection is manual. Admin commands and announcements affect the current server only.
 
 ## Prototype systems
 
 - Procedural island terrain, roads, town, village, forest, airport, beach and harbor
 - Basic day/night cycle
-- Town Guide mission interaction and Credits
+- Town Guide mission interaction and Credits with DataStore persistence
 - Prototype garage vehicle
 - Mobile sprint control
 - Owner-only in-game admin command panel

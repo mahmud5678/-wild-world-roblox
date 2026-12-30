@@ -9,6 +9,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WorldBootstrap.server.lua`
    - `src/WorldExpansion.server.lua`
    - `src/WorldRegionalTowns.server.lua`
+   - `src/WildWorldTownDetails.server.lua`
    - `src/WorldGameplay.server.lua`
    - `src/WildWorldJobs.server.lua`
    - `src/WildWorldCareerNPCs.server.lua`
@@ -132,3 +133,11 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Add `src/WorldRegionalTowns.server.lua` as a **Script** in `ServerScriptService`, after the two world-generation scripts.
 - The expanded map now includes four regional town layouts: Northgate City, Eastshore Town, Southfield City and Westhaven Town. Each has a street grid, housing/apartment/storefront lots, hospital, police station, school, shopping centre, bus terminal, fire station, fuel station, park, street lighting and a connector road toward the central city.
 - This is a much more complete **greybox/blockout layout**, not a finished 100%-polished city. Buildings are procedural parts; interiors, detailed terrain, traffic, signs/props, NPC crowds, and actual travel/playtesting still need development in Roblox Studio. The 20,000 x 20,000-stud map is still a game-scale world and requires StreamingEnabled for practical testing.
+
+
+## Town street-life detail layer
+
+- Add `src/WildWorldTownDetails.server.lua` as a **Script** in `ServerScriptService`, after `src/WorldRegionalTowns.server.lua`.
+- Adds marked pedestrian crossings and traffic signal props at the main intersections of all four regional towns.
+- Adds street trees, public benches, litter bins, bus shelters, parking bays and a central plaza fountain to each town.
+- Traffic lights and street furniture are visual environment props at this stage; there is no live traffic AI, signal timing, pedestrian NPC simulation or vehicle pathfinding yet.

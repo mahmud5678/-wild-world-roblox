@@ -19,6 +19,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WildWorldMobileControls.client.lua`
    - `src/WildWorldAdminPanel.client.lua`
    - `src/WildWorldNotifications.client.lua`
+   - `src/WildWorldWeather.client.lua`
    - `src/WildWorldPhone.client.lua`
    - `src/WildWorldHomesPhone.client.lua`
    - `src/WildWorldVehicleGarage.client.lua`
@@ -102,6 +103,12 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. The homes are prototype blockout builds; detailed interiors and custom furniture placement are future work.
 - All home prices use fictional in-game Credits only. DataStore access must be enabled for Studio testing.
 
+
+## Rain weather visuals
+
+- Add `src/WildWorldWeather.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
+- The owner `rain` command now displays lightweight local rain streaks and atmospheric fog for each player. The `clear` command removes the rain and restores the local lighting values.
+- Rain is rendered locally with 48 lightweight parts per player; visual density and performance need mobile Studio testing.
 
 ## Career advisor NPCs
 

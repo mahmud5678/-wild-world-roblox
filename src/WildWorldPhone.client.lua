@@ -14,7 +14,7 @@ end
 local open=make("TextButton",{Text="📱 PHONE",TextSize=15,Font=Enum.Font.GothamBold,TextColor3=Color3.new(1,1,1),
     BackgroundColor3=Color3.fromRGB(28,45,65),Size=UDim2.fromOffset(112,46),Position=UDim2.new(1,-124,0.58,0)},gui)
 make("UICorner",{CornerRadius=UDim.new(0,12)},open)
-local panel=make("Frame",{Size=UDim2.fromOffset(345,540),Position=UDim2.new(1,-355,0.5,0),AnchorPoint=Vector2.new(0,0.5),
+local panel=make("Frame",{Size=UDim2.fromOffset(345,565),Position=UDim2.new(1,-355,0.5,0),AnchorPoint=Vector2.new(0,0.5),
     BackgroundColor3=Color3.fromRGB(17,25,38),Visible=false},gui)
 make("UICorner",{CornerRadius=UDim.new(0,18)},panel); make("UIStroke",{Color=Color3.fromRGB(75,130,180),Thickness=2},panel)
 make("TextLabel",{Size=UDim2.new(1,-55,0,32),Position=UDim2.fromOffset(12,8),BackgroundTransparency=1,
@@ -33,6 +33,7 @@ make("Frame",{Size=UDim2.new(1,0,0,9),Position=UDim2.new(0,0,0.49,-4),Background
 make("Frame",{Size=UDim2.fromOffset(9,145),Position=UDim2.new(0.49,-4,0,0),BackgroundColor3=Color3.fromRGB(85,90,95),BorderSizePixel=0},map)
 local you=make("Frame",{Size=UDim2.fromOffset(9,9),AnchorPoint=Vector2.new(.5,.5),BackgroundColor3=Color3.fromRGB(70,190,255)},map)
 make("UICorner",{CornerRadius=UDim.new(1,0)},you)
+local route=make("Frame",{AnchorPoint=Vector2.new(0,0.5),Size=UDim2.fromOffset(0,4),BackgroundColor3=Color3.fromRGB(255,205,55),BorderSizePixel=0,Visible=false},map)
 local dest=make("Frame",{Size=UDim2.fromOffset(9,9),AnchorPoint=Vector2.new(.5,.5),BackgroundColor3=Color3.fromRGB(255,90,70),Visible=false},map)
 make("UICorner",{CornerRadius=UDim.new(1,0)},dest)
 local gps=make("TextLabel",{Size=UDim2.new(1,-20,0,22),Position=UDim2.fromOffset(10,280),BackgroundTransparency=1,
@@ -106,7 +107,14 @@ RunService.RenderStepped:Connect(function()
     if root then you.Position=UDim2.fromOffset(mapPoint(root.Position).X,mapPoint(root.Position).Y) end
     if workplace then
         local p=mapPoint(workplace); dest.Position=UDim2.fromOffset(p.X,p.Y); dest.Visible=true
-    else dest.Visible=false end
+        local current=you.Position
+        local startPoint=Vector2.new(current.X.Offset,current.Y.Offset)
+        local delta=p-startPoint
+        route.Position=UDim2.fromOffset(startPoint.X,startPoint.Y)
+        route.Size=UDim2.fromOffset(delta.Magnitude,4)
+        route.Rotation=math.deg(math.atan2(delta.Y,delta.X))
+        route.Visible=delta.Magnitude>1
+    else dest.Visible=false; route.Visible=false end
 end)
 if stats then
     for _,name in ipairs({"Bank","Rank","JobEarnings"}) do

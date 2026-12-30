@@ -10,7 +10,7 @@ local gui=Instance.new("ScreenGui");gui.Name="WildWorldVehicleGarage";gui.ResetO
 local function make(class,props,parent) local o=Instance.new(class);for k,v in pairs(props) do o[k]=v end;o.Parent=parent;return o end
 local open=make("TextButton",{Name="GarageButton",Text="🚗 GARAGE",TextSize=14,Font=Enum.Font.GothamBold,TextColor3=Color3.new(1,1,1),BackgroundColor3=Color3.fromRGB(35,75,115),Size=UDim2.fromOffset(118,44),Position=UDim2.new(1,-130,0.68,0)},gui)
 make("UICorner",{CornerRadius=UDim.new(0,10)},open)
-local panel=make("Frame",{Size=UDim2.fromOffset(235,230),Position=UDim2.new(1,-245,0.5,0),AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=Color3.fromRGB(18,28,42),Visible=false},gui)
+local panel=make("Frame",{Size=UDim2.fromOffset(235,270),Position=UDim2.new(1,-245,0.5,0),AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=Color3.fromRGB(18,28,42),Visible=false},gui)
 make("UICorner",{CornerRadius=UDim.new(0,14)},panel)
 make("TextLabel",{Size=UDim2.new(1,-45,0,32),Position=UDim2.fromOffset(10,5),BackgroundTransparency=1,Text="VEHICLE GARAGE",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBold,TextSize=15,TextXAlignment=Enum.TextXAlignment.Left},panel)
 local close=make("TextButton",{Size=UDim2.fromOffset(30,28),Position=UDim2.new(1,-36,0,6),Text="×",TextSize=22,BackgroundColor3=Color3.fromRGB(140,55,55),TextColor3=Color3.new(1,1,1)},panel)
@@ -19,9 +19,9 @@ for i,item in ipairs({{"bike","🏍  CITY BIKE"},{"car","🚗  STREET CAR"},{"bu
  local b=make("TextButton",{Size=UDim2.new(1,-16,0,32),Position=UDim2.fromOffset(8,64+(i-1)*36),Text=item[2],TextColor3=Color3.new(1,1,1),BackgroundColor3=Color3.fromRGB(42,78,105),Font=Enum.Font.GothamBold,TextSize=12},panel)
  make("UICorner",{CornerRadius=UDim.new(0,7)},b);b.Activated:Connect(function() remote:FireServer("spawn",item[1]);panel.Visible=false end)
 end
-local exit=make("TextButton",{Size=UDim2.new(1,-16,0,30),Position=UDim2.fromOffset(8,210-30),Text="RETURN / REMOVE VEHICLE",TextColor3=Color3.new(1,1,1),BackgroundColor3=Color3.fromRGB(135,65,55),Font=Enum.Font.GothamBold,TextSize=10},panel)
--- Move exit button to bottom of panel without overlapping the fourth vehicle option.
-exit.Position=UDim2.fromOffset(8,210-30)
+local exit=make("TextButton",{Size=UDim2.new(1,-16,0,30),Position=UDim2.fromOffset(8,230),Text="RETURN / REMOVE VEHICLE",TextColor3=Color3.new(1,1,1),BackgroundColor3=Color3.fromRGB(135,65,55),Font=Enum.Font.GothamBold,TextSize=10},panel)
+-- Exit button sits below all four vehicle choices.
+exit.Position=UDim2.fromOffset(8,230)
 exit.Activated:Connect(function() remote:FireServer("exit") end)
 open.Activated:Connect(function() panel.Visible=not panel.Visible end)
 close.Activated:Connect(function() panel.Visible=false end)

@@ -73,7 +73,7 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 
 - Add `src/WildWorldJobs.server.lua` as a **Script** in `ServerScriptService`. This replaces the previous prompt-and-destination delivery mission flow with optional timed career shifts.
 - Add `src/WildWorldPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
-- Players choose a career in their phone, travel to that career's workplace marker, then choose a 5, 10 or 20 minute shift and press Start. The server checks that the player is within 45 studs of the selected workplace before allowing the shift. They can end a shift whenever they want. Pay is credited once per completed minute; this is still a timed-shift prototype, not a completed delivery/cleaning mission.
+- Players choose a career in their phone, travel to that career's workplace marker, then choose a 5, 10 or 20 minute shift and press Start. The server checks that the player is within 45 studs of the selected workplace before allowing the shift. During the matching shift, use the workplace marker's **Complete Work Task** prompt to earn a task bonus (one bonus per 15 seconds); the server checks the active job and proximity. Timed shift pay is also credited once per completed minute. These are basic repeatable workplace interactions, not yet full delivery/cleaning story missions.
 - New players can choose Bike Delivery Rider, Uber Ride Driver or Farm Worker (Beginner rank). Each new player receives a personal prototype starter car that can be used for the Uber role.
 - Rank progression is based on lifetime career earnings and saved with the career profile:
   - Beginner: 0 Credits

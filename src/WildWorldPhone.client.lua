@@ -75,7 +75,11 @@ layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() list.C
 
 local jobs = {
     {"Ride Driver","uber",180},{"Bike Delivery","bike",150},{"Office Assistant","office",120},
-    {"Mall Staff","mall",130},{"Airport Crew","airport",170},{"Farm Worker","farm",110}
+    {"Mall Staff","mall",130},{"Airport Crew","airport",170},{"Airport Ticket Agent","ticket",155},
+    {"Baggage Handler","baggage",145},{"Airport Ground Staff","ground",195},
+    {"Office Receptionist","reception",125},{"Office Accountant","accountant",165},
+    {"Mall Cashier","cashier",135},{"Mall Stock Manager","stock",155},{"Food Court Staff","foodcourt",140},
+    {"Farm Worker","farm",110}
 }
 local targetPosition = nil
 local function mapPoint(pos)

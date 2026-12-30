@@ -15,6 +15,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WildWorldMobileControls.client.lua`
    - `src/WildWorldAdminPanel.client.lua`
    - `src/WildWorldNotifications.client.lua`
+   - `src/WildWorldPhone.client.lua`
 4. In **Game Settings → Security**, enable **Enable Studio Access to API Services** for Studio data-save testing (use a separate test experience where possible).
 5. Test in Roblox Studio before publishing.
 
@@ -70,3 +71,14 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Job rewards are fictional **WILD WORLD Credits**, deposited into the player's in-game Bank balance. Each player receives an in-game account label and persistent bank balance.
 - This is not a real bank account, bKash account, Uber service, or real-money payment system. No real payment or financial information is collected.
 - Enable Studio API Services for DataStore testing. Bank data uses its own DataStore name, separate from the Credits balance.
+
+
+## Mobile smartphone, GPS map, job list and ranks
+
+- Add `src/WildWorldPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
+- Players can tap the PHONE button to open an in-game smartphone showing their virtual bank balance, job rank, available jobs and a map.
+- Selecting Ride Driver, Bike Delivery, Office Assistant, Mall Staff, Airport Crew or Farm Worker sets a GPS waypoint to that job desk. After accepting the job at its desk, GPS switches to the destination.
+- The phone map shows the island's main road grid and a highlighted route. The route is a simple map-guidance line, not turn-by-turn navigation on every small road.
+- Job earnings accumulate in the `JobEarnings` leaderboard stat and determine rank: Newcomer, Worker, Skilled, Professional, Executive, Legend. Each completed job deposits its listed fictional Credits into the player's virtual Bank.
+- Ranks and job-earnings totals are currently session stats; bank balance is the persistent saved value. A persistent career profile and richer map rendering are future improvements.
+- This is all fictional game currency, not real money, bKash or a real bank.

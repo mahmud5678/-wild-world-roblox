@@ -7,6 +7,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
 1. Create a Baseplate experience in Roblox Studio.
 2. Put these files as separate **Scripts** in `ServerScriptService`:
    - `src/WorldBootstrap.server.lua`
+   - `src/WorldExpansion.server.lua`
    - `src/WorldGameplay.server.lua`
    - `src/WildWorldAdmin.server.lua`
 3. Put these as **LocalScripts** in `StarterPlayer > StarterPlayerScripts`:

@@ -1,61 +1,64 @@
--- WILD WORLD Admin System
--- Install this Script in ServerScriptService.
--- Owner username supplied by the game creator: nadim19686
--- Roblox usernames are unique; the username is checked server-side.
+-- WILD WORLD | Owner Admin System
+-- Install as a Script in ServerScriptService.
+-- Owner is verified by Roblox UserId resolved from the username.
 
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
-local MessagingService = game:GetService("MessagingService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local OWNER_USERNAME = "nadim19686"
-local ADMIN_USER_IDS = {}
+local ownerUserId = nil
+local tournament = { active = false, prize = 0, title = "WILD WORLD Tournament" }
 
-local function isAdmin(player)
-	return player.UserId == ADMIN_USER_IDS[OWNER_USERNAME]
-end
-
-local function setupOwnerId()
-	local ok, userId = pcall(function()
+local function resolveOwner()
+	local ok, id = pcall(function()
 		return Players:GetUserIdFromNameAsync(OWNER_USERNAME)
 	end)
-	if ok and typeof(userId) == "number" then
-		ADMIN_USER_IDS[OWNER_USERNAME] = userId
-		print("[WILD WORLD] Owner admin verified:", OWNER_USERNAME, userId)
+	if ok and typeof(id) == "number" then
+		ownerUserId = id
+		print("[WILD WORLD] Owner verified:", OWNER_USERNAME, id)
 	else
-		warn("[WILD WORLD] Could not resolve owner username. Admin commands are disabled until Roblox can resolve it.")
+		warn("[WILD WORLD] Owner username lookup failed; admin commands disabled.")
 	end
 end
+resolveOwner()
 
-setupOwnerId()
+local function isOwner(player)
+	return ownerUserId ~= nil and player.UserId == ownerUserId
+end
 
 local function findPlayer(name)
 	name = string.lower(name or "")
-	for _, player in ipairs(Players:GetPlayers()) do
-		if string.lower(player.Name) == name or string.lower(player.DisplayName) == name then
-			return player
+	for _, p in ipairs(Players:GetPlayers()) do
+		if string.lower(p.Name) == name or string.lower(p.DisplayName) == name then
+			return p
 		end
 	end
 	return nil
 end
 
+local announcement = ReplicatedStorage:FindFirstChild("WildWorldAdminAnnouncement")
+if not announcement then
+	announcement = Instance.new("RemoteEvent")
+	announcement.Name = "WildWorldAdminAnnouncement"
+	announcement.Parent = ReplicatedStorage
+end
+
 local function announce(message)
-	local event = game:GetService("ReplicatedStorage"):FindFirstChild("WildWorldAdminAnnouncement")
-	if not event then
-		event = Instance.new("RemoteEvent")
-		event.Name = "WildWorldAdminAnnouncement"
-		event.Parent = game:GetService("ReplicatedStorage")
-	end
-	event:FireAllClients(message)
-	print("[WILD WORLD ANNOUNCEMENT]", message)
+	announcement:FireAllClients(message)
+	print("[WILD WORLD]", message)
+end
+
+local function getCredits(player)
+	local stats = player:FindFirstChild("leaderstats")
+	local value = stats and stats:FindFirstChild("Credits")
+	if value and value:IsA("IntValue") then return value end
+	return nil
 end
 
 local function handleCommand(player, raw)
-	if not isAdmin(player) then
-		return
-	end
-	if string.sub(string.lower(raw), 1, 4) ~= "/ww " then
-		return
-	end
+	if not isOwner(player) then return end
+	if string.sub(string.lower(raw), 1, 4) ~= "/ww " then return end
 
 	local args = {}
 	for word in string.gmatch(string.sub(raw, 5), "%S+") do
@@ -64,7 +67,7 @@ local function handleCommand(player, raw)
 	local command = string.lower(args[1] or "")
 
 	if command == "help" then
-		announce("Owner commands: /ww day | night | rain | clear | announce message | credits username amount")
+		announce("OWNER: /ww gift username amount | /ww tournament start prize [title] | /ww tournament winner username | /ww tournament cancel | /ww day | night | rain | clear | announce message")
 	elseif command == "day" then
 		Lighting.ClockTime = 14
 		Lighting.Brightness = 2
@@ -75,37 +78,62 @@ local function handleCommand(player, raw)
 		announce("Owner changed the world to nighttime.")
 	elseif command == "rain" then
 		workspace:SetAttribute("WildWorldWeather", "Rain")
-		announce("Owner changed the weather to rain.")
+		announce("Owner set weather to rain.")
 	elseif command == "clear" then
 		workspace:SetAttribute("WildWorldWeather", "Clear")
 		announce("Owner cleared the weather.")
 	elseif command == "announce" then
 		local message = table.concat(args, " ", 2)
-		if message ~= "" then
-			announce("[OWNER] " .. message)
-		end
-	elseif command == "credits" then
+		if message ~= "" then announce("[OWNER] " .. message) end
+	elseif command == "gift" or command == "credits" then
 		local target = findPlayer(args[2])
 		local amount = tonumber(args[3])
-		if target and amount and amount > 0 and amount <= 1000000 then
-			local stats = target:FindFirstChild("leaderstats")
-			local credits = stats and stats:FindFirstChild("Credits")
-			if credits and credits:IsA("IntValue") then
-				credits.Value += math.floor(amount)
-				announce("Owner gave " .. target.Name .. " " .. math.floor(amount) .. " Credits.")
-			end
+		if not target then announce("Gift failed: player must be online in this server."); return end
+		if not amount or amount < 1 or amount > 1000000 then announce("Gift amount must be 1 to 1000000 Credits."); return end
+		local credits = getCredits(target)
+		if not credits then announce("Gift failed: Credits leaderboard is not ready."); return end
+		amount = math.floor(amount)
+		credits.Value += amount
+		announce("[GIFT] " .. player.Name .. " gifted " .. target.Name .. " " .. amount .. " Credits!")
+	elseif command == "tournament" then
+		local action = string.lower(args[2] or "")
+		if action == "start" then
+			local prize = tonumber(args[3])
+			if tournament.active then announce("A tournament is already active."); return end
+			if not prize or prize < 0 or prize > 1000000 then announce("Prize must be 0 to 1000000 Credits."); return end
+			tournament.active = true
+			tournament.prize = math.floor(prize)
+			tournament.title = table.concat(args, " ", 4)
+			if tournament.title == "" then tournament.title = "WILD WORLD Tournament" end
+			announce("[TOURNAMENT] " .. tournament.title .. " has started! Prize: " .. tournament.prize .. " Credits. Owner will announce the winner.")
+		elseif action == "winner" then
+			if not tournament.active then announce("There is no active tournament."); return end
+			local winner = findPlayer(args[3])
+			if not winner then announce("Winner must be online in this server."); return end
+			local credits = getCredits(winner)
+			if not credits then announce("Winner reward failed: Credits leaderboard is not ready."); return end
+			credits.Value += tournament.prize
+			announce("[TOURNAMENT WINNER] " .. winner.Name .. " wins " .. tournament.prize .. " Credits! Congratulations!")
+			tournament.active = false
+			tournament.prize = 0
+			tournament.title = "WILD WORLD Tournament"
+		elseif action == "cancel" then
+			tournament.active = false
+			tournament.prize = 0
+			tournament.title = "WILD WORLD Tournament"
+			announce("The tournament was cancelled by the owner.")
+		else
+			announce("Tournament commands: /ww tournament start 500 Race Cup | /ww tournament winner username | /ww tournament cancel")
 		end
 	end
 end
 
-Players.PlayerAdded:Connect(function(player)
-	player.Chatted:Connect(function(message)
-		handleCommand(player, message)
-	end)
-end)
-
-for _, player in ipairs(Players:GetPlayers()) do
+local function connectPlayer(player)
 	player.Chatted:Connect(function(message)
 		handleCommand(player, message)
 	end)
 end
+Players.PlayerAdded:Connect(connectPlayer)
+for _, player in ipairs(Players:GetPlayers()) do connectPlayer(player) end
+
+print("[WILD WORLD] Owner gifts and tournament admin loaded.")

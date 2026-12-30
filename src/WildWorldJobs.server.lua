@@ -33,20 +33,40 @@ local function rankFor(total)
 end
 
 local jobs = {
+    -- Beginner careers
     {id="bike",title="Bike Delivery Rider",category="Delivery",rank=0,rate=95,place=Vector3.new(22,2,55)},
     {id="uber",title="Uber Ride Driver",category="Transport",rank=0,rate=120,place=Vector3.new(95,2,58),car=true},
     {id="farm",title="Farm Worker",category="Farm",rank=0,rate=85,place=Vector3.new(-275,2,245)},
+    {id="clean",title="House Cleaning Worker",category="Home Services",rank=0,rate=100,place=Vector3.new(-215,2,-180)},
+    {id="restaurant",title="Restaurant Crew",category="Restaurant",rank=0,rate=105,place=Vector3.new(120,2,105)},
+    {id="hotel",title="Hotel Housekeeping",category="Hotel",rank=0,rate=110,place=Vector3.new(420,2,420)},
+    -- Worker careers
     {id="office",title="Office Assistant",category="Office",rank=1,rate=125,place=Vector3.new(-150,2,30)},
     {id="reception",title="Office Receptionist",category="Office",rank=1,rate=135,place=Vector3.new(-175,2,45)},
     {id="mall",title="Mall Staff",category="Mall",rank=1,rate=130,place=Vector3.new(150,2,30)},
     {id="cashier",title="Mall Cashier",category="Mall",rank=1,rate=145,place=Vector3.new(175,2,45)},
     {id="foodcourt",title="Food Court Staff",category="Mall",rank=1,rate=150,place=Vector3.new(175,2,-45)},
+    {id="cleaner",title="Hospital Cleaner",category="Hospital",rank=1,rate=145,place=Vector3.new(-120,2,105)},
+    {id="school",title="School Assistant",category="Education",rank=1,rate=140,place=Vector3.new(-120,2,-105)},
+    {id="bus",title="City Bus Driver",category="Transport",rank=1,rate=155,place=Vector3.new(350,2,0)},
+    -- Skilled careers
     {id="stock",title="Mall Stock Manager",category="Mall",rank=2,rate=185,place=Vector3.new(125,2,45)},
     {id="accountant",title="Office Accountant",category="Office",rank=2,rate=200,place=Vector3.new(-125,2,45)},
     {id="airport",title="Airport Crew",category="Airport",rank=2,rate=195,place=Vector3.new(220,2,205)},
+    {id="nurse",title="Hospital Nurse",category="Hospital",rank=2,rate=205,place=Vector3.new(-145,2,125)},
+    {id="mechanic",title="Vehicle Mechanic",category="Workshop",rank=2,rate=190,place=Vector3.new(420,2,-420)},
+    {id="security",title="Mall Security Officer",category="Security",rank=2,rate=185,place=Vector3.new(155,2,70)},
+    {id="deliveryvan",title="Van Delivery Driver",category="Delivery",rank=2,rate=200,place=Vector3.new(500,2,250)},
+    -- Professional careers
     {id="ticket",title="Airport Ticket Agent",category="Airport",rank=3,rate=230,place=Vector3.new(175,2,205)},
     {id="baggage",title="Baggage Handler",category="Airport",rank=3,rate=220,place=Vector3.new(265,2,205)},
+    {id="doctor",title="Hospital Doctor",category="Hospital",rank=3,rate=250,place=Vector3.new(-95,2,125)},
+    {id="firefighter",title="Fire Station Officer",category="Public Service",rank=3,rate=240,place=Vector3.new(650,2,-250)},
+    {id="construction",title="Construction Supervisor",category="Construction",rank=3,rate=235,place=Vector3.new(-650,2,250)},
+    -- Expert careers
     {id="ground",title="Airport Ground Operations",category="Airport",rank=4,rate=280,place=Vector3.new(290,2,220)},
+    {id="manager",title="Hospital Department Manager",category="Hospital",rank=4,rate=300,place=Vector3.new(-120,2,145)},
+    {id="pilot",title="Airline Pilot",category="Airport",rank=5,rate=350,place=Vector3.new(225,2,180)},
 }
 local rankIndex = {}
 for i,r in ipairs(RANKS) do rankIndex[r.name]=i-1 end

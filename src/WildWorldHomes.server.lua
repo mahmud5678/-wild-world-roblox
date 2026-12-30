@@ -7,7 +7,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Store = DataStoreService:GetDataStore("WildWorldHomes_V1")
+local Store = DataStoreService:GetDataStore("WildWorldCareer_V2")
 local remote = ReplicatedStorage:FindFirstChild("WildWorldHomesEvent") or Instance.new("RemoteEvent")
 remote.Name = "WildWorldHomesEvent"
 remote.Parent = ReplicatedStorage
@@ -81,8 +81,10 @@ local function save(player)
     local profile=profiles[player.UserId]
     if not profile then return end
     local ok,err=pcall(function()
-        Store:UpdateAsync("home_"..player.UserId,function()
-            return {tier=profile.tier or 0}
+        Store:UpdateAsync("career_"..player.UserId,function(old)
+            old=typeof(old)=="table" and old or {}
+            old.homeTier=profile.tier or 0
+            return old
         end)
     end)
     if not ok then warn("[WILD WORLD] Home save failed: "..tostring(err)) end
@@ -92,9 +94,9 @@ local function loadPlayer(player)
     local deadline=os.clock()+30
     while player.Parent and not player:GetAttribute("WildWorldCareerReady") and os.clock()<deadline do task.wait(0.25) end
     if not player.Parent then return end
-    local ok,data=pcall(function() return Store:GetAsync("home_"..player.UserId) end)
+    local ok,data=pcall(function() return Store:GetAsync("career_"..player.UserId) end)
     if not ok then warn("[WILD WORLD] Home data load failed for "..player.Name); return end
-    local tier=typeof(data)=="table" and math.clamp(math.floor(tonumber(data.tier) or 0),0,3) or 0
+    local tier=typeof(data)=="table" and math.clamp(math.floor(tonumber(data.homeTier) or 0),0,3) or 0
     profiles[player.UserId]={tier=tier}
     local plot
     for i=1,24 do if not occupied[i] then plot=i; break end end
@@ -148,12 +150,28 @@ remote.OnServerEvent:Connect(function(player, action, requestedTier)
     if bank.Value<cost then sendState(player,"Not enough Credits. You need "..cost.." Credits for this upgrade."); return end
     local plot=assignedPlots[player.UserId]
     if not plot then sendState(player,"No free home plot in this server."); return end
-    bank.Value=bank.Value-cost
+    -- Atomically charge the bank and record home ownership in the SAME DataStore key.
+    -- This prevents a saved house with an uncharged bank balance after a server crash.
+    local ok,updated=pcall(function()
+        return Store:UpdateAsync("career_"..player.UserId,function(old)
+            old=typeof(old)=="table" and old or {}
+            local savedTier=math.clamp(math.floor(tonumber(old.homeTier) or 0),0,3)
+            local savedBank=math.max(0,math.floor(tonumber(old.bank) or 0))
+            if savedTier~=current or savedBank<cost then return nil end
+            old.bank=savedBank-cost
+            old.homeTier=tier
+            return old
+        end)
+    end)
+    if not ok or typeof(updated)~="table" or updated.homeTier~=tier then
+        sendState(player,"Purchase could not be saved. No Credits were charged. Please try again.")
+        return
+    end
+    bank.Value=math.max(0,math.floor(tonumber(updated.bank) or 0))
     if profile.model then profile.model:Destroy() end
     local model,pos=createHome(player,tier,plot)
     profile.tier=tier; profile.model=model; profile.spawn=pos
-    save(player)
-    sendState(player,"Purchased "..TYPES[tier].name.."! Your home is saved.")
+    sendState(player,"Purchased "..TYPES[tier].name.."! Bank and home saved together.")
 end)
 
 print("[WILD WORLD] Persistent home ownership system loaded.")

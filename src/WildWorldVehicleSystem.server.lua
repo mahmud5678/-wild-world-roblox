@@ -28,7 +28,8 @@ local function build(player,kind)
  local model=Instance.new("Model");model.Name=player.Name.."_"..d.label:gsub("%s","");model.Parent=folder
  local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
  local base=root and (root.CFrame*CFrame.new(0,0,-14)) or CFrame.new(95,4,58)
- base=CFrame.new(base.Position.X,4,base.Position.Z)*CFrame.Angles(0,math.rad(base:ToEulerAnglesYXZ()),0)
+ local _,yaw,_=base:ToOrientation()
+ base=CFrame.new(base.Position.X,4,base.Position.Z)*CFrame.Angles(0,yaw,0)
  local chassis=part(model,"Chassis",Vector3.new(d.width,1,d.length),base,d.color,Enum.Material.Metal)
  model.PrimaryPart=chassis
  if kind=="bike" then

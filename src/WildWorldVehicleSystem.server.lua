@@ -58,6 +58,12 @@ remote.OnServerEvent:Connect(function(player,action,a,b)
   build(player,a)
  elseif action=="input" then
   local v=active[player.UserId];if not v or typeof(a)~="number" or typeof(b)~="number" then return end
+  local character=player.Character
+  local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+  if not humanoid or v.seat.Occupant~=humanoid then
+   v.throttle=0;v.steer=0
+   return
+  end
   if os.clock()-v.lastInput<.025 then return end
   v.lastInput=os.clock();v.throttle=math.clamp(a,-1,1);v.steer=math.clamp(b,-1,1)
  elseif action=="exit" then

@@ -23,7 +23,11 @@ In the in-game chat, the owner can use:
 - `/ww rain` — set weather attribute to Rain
 - `/ww clear` — set weather attribute to Clear
 - `/ww announce message` — send an owner announcement
-- `/ww credits username amount` — give Credits to a player currently in the server
+- `/ww gift username amount` — gift Credits to a player currently in the server
+- `/ww credits username amount` — same as gift
+- `/ww tournament start 500 Race Cup` — start a tournament with a 500-Credit prize
+- `/ww tournament winner username` — award the active tournament prize to the named online player
+- `/ww tournament cancel` — cancel the active tournament
 
 ## Current prototype systems
 

@@ -3,6 +3,8 @@
 local Players=game:GetService("Players")
 local Lighting=game:GetService("Lighting")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local DataStoreService=game:GetService("DataStoreService")
+local CareerStore=DataStoreService:GetDataStore("WildWorldCareer_V2")
 local OWNER_USERNAME="nadim19686"
 local ownerUserId
 local tournament={active=false,prize=0,title="WILD WORLD Tournament"}
@@ -35,7 +37,7 @@ local function handleCommand(player,raw)
  if string.sub(string.lower(raw),1,4)=="/ww " then raw=string.sub(raw,5) end
  local args={}; for word in string.gmatch(raw,"%S+") do table.insert(args,word) end
  local cmd=string.lower(args[1] or ""); local target=findPlayer(args[2])
- if cmd=="help" then announce("[ADMIN] help | day/night/noon/sunset | rain/clear | announce message | gift player amount | setcredits player amount | speed player 16-100 | jump player 25-150 | heal/respawn/freeze/unfreeze/bring/goto/kick player | tournament start/winner/cancel")
+ if cmd=="help" then announce("[ADMIN] help | day/night/noon/sunset | rain/clear | announce message | gift player amount | setcredits player amount | giftbank player amount | setbank player amount | speed player 16-100 | jump player 25-150 | heal/respawn/freeze/unfreeze/bring/goto/kick player | tournament start/winner/cancel")
  elseif cmd=="day" then Lighting.ClockTime=14; Lighting.Brightness=2; announce("Daytime enabled.")
  elseif cmd=="night" then Lighting.ClockTime=0; Lighting.Brightness=0.7; announce("Nighttime enabled.")
  elseif cmd=="noon" then Lighting.ClockTime=12; announce("Noon enabled.")
@@ -48,6 +50,31 @@ local function handleCommand(player,raw)
   if not v then announce("Player/Credits unavailable.")
   elseif not amount or amount<(cmd=="setcredits" and 0 or 1) or amount>(cmd=="setcredits" and 100000000 or 1000000) then announce("Invalid Credits amount.")
   else amount=math.floor(amount); if cmd=="setcredits" then v.Value=amount else v.Value+=amount end; announce(target.Name.." Credits: "..v.Value) end
+ elseif cmd=="giftbank" or cmd=="setbank" then
+  local amount=tonumber(args[3])
+  local stats=target and target:FindFirstChild("leaderstats")
+  local bank=stats and stats:FindFirstChild("Bank")
+  if not target or not bank or not bank:IsA("IntValue") then
+   announce("Player/Bank unavailable. Target must be online.")
+  elseif not amount or amount<(cmd=="setbank" and 0 or 1) or amount>(cmd=="setbank" and 100000000 or 1000000) then
+   announce("Invalid Bank amount.")
+  else
+   amount=math.floor(amount)
+   local ok,updated=pcall(function()
+    return CareerStore:UpdateAsync("career_"..target.UserId,function(old)
+     old=typeof(old)=="table" and old or {}
+     local current=math.max(0,math.floor(tonumber(old.bank) or bank.Value))
+     old.bank=cmd=="setbank" and amount or math.clamp(current+amount,0,2000000000)
+     return old
+    end)
+   end)
+   if ok and typeof(updated)=="table" then
+    bank.Value=math.max(0,math.floor(tonumber(updated.bank) or 0))
+    announce(target.Name.." Bank balance saved: "..bank.Value.." Credits.")
+   else
+    announce("Bank update failed to save. No change was applied in-game.")
+   end
+  end
  elseif cmd=="speed" or cmd=="jump" then
   local amount=tonumber(args[3]); local h=target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
   local lo=cmd=="speed" and 16 or 25; local hi=cmd=="speed" and 100 or 150

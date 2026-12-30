@@ -11,6 +11,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WorldGameplay.server.lua`
    - `src/WildWorldJobs.server.lua`
    - `src/WildWorldHomes.server.lua`
+   - `src/WildWorldVehicleSystem.server.lua`
    - `src/WildWorldAvatarCompatibility.server.lua`
    - `src/WildWorldAdmin.server.lua`
 3. Put these as **LocalScripts** in `StarterPlayer > StarterPlayerScripts`:
@@ -19,6 +20,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WildWorldNotifications.client.lua`
    - `src/WildWorldPhone.client.lua`
    - `src/WildWorldHomesPhone.client.lua`
+   - `src/WildWorldVehicleGarage.client.lua`
 4. In **Game Settings → Security**, enable **Enable Studio Access to API Services** for Studio data-save testing (use a separate test experience where possible).
 5. Test in Roblox Studio before publishing.
 
@@ -98,3 +100,11 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Home ownership is stored as `homeTier` in the same `WildWorldCareer_V2` DataStore record as the Bank balance. The home purchase transaction deducts Credits and records ownership atomically. Players can use **GO TO MY HOME** to teleport to their current home while it is loaded in the server.
 - Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. The homes are prototype blockout builds; detailed interiors and custom furniture placement are future work.
 - All home prices use fictional in-game Credits only. DataStore access must be enabled for Studio testing.
+
+
+## Touch vehicle garage prototype
+
+- Add `src/WildWorldVehicleSystem.server.lua` as a **Script** in `ServerScriptService`.
+- Add `src/WildWorldVehicleGarage.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
+- The in-game GARAGE menu offers a City Bike, Street Car, City Bus and Delivery Van. After spawning, use the on-screen forward/reverse/left/right controls; the player can remove the current vehicle from the garage panel.
+- This is an arcade-style anchored movement prototype using server-validated input, not a finished physics vehicle. It has not been tested in Roblox Studio; seating, collision, slopes and multiplayer replication need Studio playtesting and tuning.

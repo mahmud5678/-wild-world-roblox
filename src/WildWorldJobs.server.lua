@@ -90,7 +90,12 @@ local function save(p)
     local bank=valueOf(p,"Bank")
     if bank then profile.bank=bank.Value end
     local ok,err=pcall(function()
-        CareerStore:UpdateAsync("career_"..p.UserId,function() return profile end)
+        CareerStore:UpdateAsync("career_"..p.UserId,function(old)
+            old=typeof(old)=="table" and old or {}
+            old.bank=profile.bank
+            old.totalEarned=profile.totalEarned
+            return old
+        end)
     end)
     if not ok then warn("[WILD WORLD] Career save failed: "..tostring(err)) end
 end

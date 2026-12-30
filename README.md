@@ -45,7 +45,6 @@ Player Credits are stored with DataStoreService and autosaved every 60 seconds, 
 
 - Procedural island terrain, roads, town, village, forest, airport, beach and harbor
 - Basic day/night cycle
-- Town Guide mission interaction and Credits with DataStore persistence
 - Prototype garage vehicle
 - Mobile sprint control
 - Owner-only in-game admin command panel
@@ -63,15 +62,29 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Roblox's native character loader supplies each player's current avatar, including supported bundles, layered clothing and accessories. The compatibility script marks the character ready after Roblox reports the appearance loaded; it does not clone, save or edit avatar items.
 
 
-## Jobs, bike delivery and virtual bank
+## Free career system, rank gates and starter car
 
-- Add `src/WildWorldJobs.server.lua` as a **Script** in `ServerScriptService`.
-- Job boards are placed around the town for Ride Driver (Uber-style in-game ride task), Bike Delivery, Office Assistant, Office Receptionist, Office Accountant, Mall Staff, Mall Cashier, Mall Stock Manager, Food Court Staff, Airport Crew, Airport Ticket Agent, Baggage Handler, Airport Ground Staff and Farm Worker. Start a job at its blue desk and finish it at the green destination marker.
-- Bike Delivery spawns a prototype bike at the courier desk. The VehicleSeat input is intended to use Roblox's built-in touch/keyboard vehicle controls; this prototype must be tested and improved in Studio.
-- Job rewards are fictional **WILD WORLD Credits**, deposited into the player's in-game Bank balance. Each player receives an in-game account label and persistent bank balance.
-- This is not a real bank account, bKash account, Uber service, or real-money payment system. No real payment or financial information is collected.
-- Enable Studio API Services for DataStore testing. Bank data uses its own DataStore name, separate from the Credits balance.
+- Add `src/WildWorldJobs.server.lua` as a **Script** in `ServerScriptService`. This replaces the previous prompt-and-destination delivery mission flow with optional timed career shifts.
+- Add `src/WildWorldPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
+- Players choose a career in their phone, choose a 5, 10 or 20 minute shift, and press Start. They can end a shift whenever they want. Pay is credited once per completed minute; no delivery marker or mission completion is required.
+- New players can choose Bike Delivery Rider, Uber Ride Driver or Farm Worker (Beginner rank). Each new player receives a personal prototype starter car that can be used for the Uber role.
+- Rank progression is based on lifetime career earnings and saved with the career profile:
+  - Beginner: 0 Credits
+  - Worker: 500 Credits
+  - Skilled: 2,500 Credits
+  - Professional: 8,000 Credits
+  - Expert: 20,000 Credits
+  - Elite: 50,000 Credits
+- Higher-ranked roles are locked until the required rank. Office and Mall careers unlock at Worker; advanced mall, office and Airport roles unlock at Skilled and above.
+- Current career pay is per minute: Beginner jobs 85–120 Credits; office/mall jobs 125–200; airport roles 195–280. The phone shows each role's rate.
+- Bank balance, career lifetime earnings and rank are saved in the `WildWorldCareer_V2` DataStore. The script attempts to migrate previous saved balances from `WildWorldBank_V1`.
+- All Credits and bank accounts are fictional game data. This is not a real bank, bKash, Uber service or real-money payment system.
 
+## Smartphone map
+
+- The phone shows Bank balance, career rank, career earnings, available/locked jobs, shift duration controls and a map with a workplace waypoint.
+- GPS highlights the selected workplace on the map. The map route is a simplified guidance line and not full turn-by-turn street navigation.
+- The old Town Guide delivery mission NPC has been removed so the career system is not based on missions.
 
 ## Mobile smartphone, GPS map, job list and ranks
 

@@ -60,6 +60,7 @@ local route = make("Frame",{Name="GPSRoute",AnchorPoint=Vector2.new(0,0.5),Size=
     BackgroundColor3=Color3.fromRGB(255,205,55),BorderSizePixel=0,Visible=false},map)
 local playerDot = make("Frame",{Size=UDim2.fromOffset(10,10),AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.fromRGB(70,190,255),BorderSizePixel=0},map)
 make("UICorner",{CornerRadius=UDim.new(1,0)},playerDot)
+local route2 = make("Frame",{Name="GPSRoute2",AnchorPoint=Vector2.new(0,0.5),Size=UDim2.fromOffset(0,4),Position=UDim2.fromOffset(0,0),BackgroundColor3=Color3.fromRGB(255,205,55),BorderSizePixel=0,Visible=false},map)
 local targetDot = make("Frame",{Size=UDim2.fromOffset(10,10),AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=Color3.fromRGB(255,90,70),BorderSizePixel=0,Visible=false},map)
 make("UICorner",{CornerRadius=UDim.new(1,0)},targetDot)
 local gpsText = make("TextLabel",{Size=UDim2.new(1,-20,0,24),Position=UDim2.fromOffset(10,310),BackgroundTransparency=1,
@@ -116,7 +117,7 @@ player:GetAttributeChangedSignal("WildWorldActiveJob"):Connect(function()
 end)
 if stats then
     for _,name in ipairs({"Bank","Rank"}) do
-        local value=stats:FindFirstChild(name)
+        local value=stats:WaitForChild(name,25)
         if value then value.Changed:Connect(refreshInfo) end
     end
 end
@@ -137,10 +138,21 @@ RunService.RenderStepped:Connect(function()
             route.Position=UDim2.fromOffset(p.X,p.Y)
             route.Size=UDim2.fromOffset(delta.Magnitude,4)
             route.Rotation=math.deg(math.atan2(delta.Y,delta.X))
-            route.Visible=true
+            local elbow=Vector2.new(t.X,p.Y)
+            local first=elbow-p
+            route.Position=UDim2.fromOffset(p.X,p.Y)
+            route.Size=UDim2.fromOffset(first.Magnitude,4)
+            route.Rotation=math.deg(math.atan2(first.Y,first.X))
+            local second=t-elbow
+            route2.Position=UDim2.fromOffset(elbow.X,elbow.Y)
+            route2.Size=UDim2.fromOffset(second.Magnitude,4)
+            route2.Rotation=math.deg(math.atan2(second.Y,second.X))
+            route.Visible=first.Magnitude>1
+            route2.Visible=second.Magnitude>1
         else
             targetDot.Visible=false
             route.Visible=false
+            route2.Visible=false
         end
     end
 end)

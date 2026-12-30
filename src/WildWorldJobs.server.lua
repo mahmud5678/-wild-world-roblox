@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CareerStore = DataStoreService:GetDataStore("WildWorldCareer_V2")
+local LegacyBankStore = DataStoreService:GetDataStore("WildWorldBank_V1")
 local remote = ReplicatedStorage:FindFirstChild("WildWorldCareerEvent") or Instance.new("RemoteEvent")
 remote.Name = "WildWorldCareerEvent"
 remote.Parent = ReplicatedStorage
@@ -83,6 +84,11 @@ local function setupPlayer(p)
     local ok,data=pcall(function() return CareerStore:GetAsync("career_"..p.UserId) end)
     if not ok then p:Kick("Career data could not load. Please rejoin."); return end
     data=typeof(data)=="table" and data or {}
+    -- Migrate balances from the previous bank-only save so existing players keep their Credits.
+    if data.bank == nil then
+        local legacyOk,legacyValue=pcall(function() return LegacyBankStore:GetAsync("bank_"..p.UserId) end)
+        if legacyOk then data.bank=legacyValue end
+    end
     profiles[p.UserId]={bank=math.clamp(math.floor(tonumber(data.bank) or 0),0,2000000000),
         totalEarned=math.clamp(math.floor(tonumber(data.totalEarned) or 0),0,2000000000)}
     bank.Value=profiles[p.UserId].bank
@@ -113,7 +119,8 @@ end
 local function giveStarterCar(p)
     if giftedCars[p.UserId] and giftedCars[p.UserId].Parent then return end
     local model=Instance.new("Model"); model.Name=p.Name.."_GiftedStarterCar"; model.Parent=jobsFolder
-    local origin=CFrame.new(95,3,58)
+    local lane=(p.UserId%5)*13
+    local origin=CFrame.new(75+lane,3,58+(math.floor(p.UserId/5)%3)*18)
     local chassis=makePart(model,"Chassis",Vector3.new(8,1,14),origin,Color3.fromRGB(30,120,190),Enum.Material.Metal)
     model.PrimaryPart=chassis
     makePart(model,"Body",Vector3.new(7.5,2,8),origin*CFrame.new(0,1.5,1),Color3.fromRGB(35,145,220),Enum.Material.Metal)

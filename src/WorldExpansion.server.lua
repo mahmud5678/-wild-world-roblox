@@ -146,4 +146,38 @@ for i = 1, 3 do
 end
 sign("WILD WORLD MARINA", Vector3.new(205, 8, 345), Color3.fromRGB(25, 80, 110))
 
-print("[WILD WORLD] World expansion landmarks generated.")
+
+
+-- Additional city districts across the expanded 20,000 x 20,000-stud world.
+building("WILD_WORLD_Hotel", Vector3.new(420, 14, 420), Vector3.new(64, 28, 48),
+    Color3.fromRGB(205, 190, 165), Color3.fromRGB(75, 55, 90))
+sign("GRAND HOTEL", Vector3.new(420, 32, 395), Color3.fromRGB(70, 50, 90))
+building("WILD_WORLD_Workshop", Vector3.new(420, 10, -420), Vector3.new(58, 20, 42),
+    Color3.fromRGB(120, 135, 145), Color3.fromRGB(55, 65, 75))
+sign("AUTO WORKSHOP", Vector3.new(420, 26, -443), Color3.fromRGB(45, 65, 80))
+building("WILD_WORLD_FireStation", Vector3.new(650, 11, -250), Vector3.new(58, 22, 42),
+    Color3.fromRGB(195, 75, 55), Color3.fromRGB(100, 35, 35))
+sign("FIRE STATION", Vector3.new(650, 28, -273), Color3.fromRGB(125, 35, 30))
+building("WILD_WORLD_ConstructionOffice", Vector3.new(-650, 10, 250), Vector3.new(58, 20, 42),
+    Color3.fromRGB(205, 165, 65), Color3.fromRGB(95, 75, 35))
+sign("CONSTRUCTION", Vector3.new(-650, 26, 227), Color3.fromRGB(110, 80, 25))
+building("WILD_WORLD_BusDepot", Vector3.new(350, 10, 0), Vector3.new(62, 20, 44),
+    Color3.fromRGB(110, 155, 175), Color3.fromRGB(45, 80, 105))
+sign("BUS DEPOT", Vector3.new(350, 26, -23), Color3.fromRGB(35, 80, 110))
+
+-- Regional destinations and district gateways.
+local districts = {
+    {"NORTH HIGHLANDS", Vector3.new(0, 0, -7200), Color3.fromRGB(75, 115, 75)},
+    {"EAST COAST", Vector3.new(7200, 0, 0), Color3.fromRGB(40, 120, 155)},
+    {"SOUTH FARMLANDS", Vector3.new(0, 0, 7200), Color3.fromRGB(125, 110, 60)},
+    {"WEST SUBURBS", Vector3.new(-7200, 0, 0), Color3.fromRGB(100, 115, 130)},
+}
+for _, district in ipairs(districts) do
+    local pos = district[2]
+    local marker = part("DistrictGateway", Vector3.new(80, 2, 80), pos + Vector3.new(0, -1, 0),
+        district[3], Enum.Material.Neon)
+    marker.Transparency = 0.35
+    sign(district[1], pos + Vector3.new(0, 14, -48), district[3])
+end
+
+print("[WILD WORLD] Expanded districts and landmarks generated.")

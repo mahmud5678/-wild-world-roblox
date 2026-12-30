@@ -50,10 +50,38 @@ local function createHome(player, tier, plotIndex)
     local base=Vector3.new(-900+col*150,1,850+row*155)
     local size=kind.size
     local center=CFrame.new(base+Vector3.new(0,size.Y/2+1,0))
-    local wall=makePart(model,"HouseBody",Vector3.new(size.X,size.Y,size.Z),center,kind.color,Enum.Material.Brick)
-    model.PrimaryPart=wall
+    -- Build an enterable shell instead of a solid block: floor, four walls and roof.
+    local wallThickness=1.5
+    local wallHeight=size.Y
+    local doorWidth=3.5
+    local sideWidth=(size.X-doorWidth)/2
+    local floor=makePart(model,"HouseFloor",Vector3.new(size.X,1,size.Z),center*CFrame.new(0,-size.Y/2+0.5,0),Color3.fromRGB(145,125,105),Enum.Material.WoodPlanks)
+    model.PrimaryPart=floor
+    makePart(model,"BackWall",Vector3.new(size.X,wallHeight,wallThickness),center*CFrame.new(0,0,size.Z/2-wallThickness/2),kind.color,Enum.Material.Brick)
+    makePart(model,"LeftWall",Vector3.new(wallThickness,wallHeight,size.Z),center*CFrame.new(-size.X/2+wallThickness/2,0,0),kind.color,Enum.Material.Brick)
+    makePart(model,"RightWall",Vector3.new(wallThickness,wallHeight,size.Z),center*CFrame.new(size.X/2-wallThickness/2,0,0),kind.color,Enum.Material.Brick)
+    makePart(model,"FrontWallLeft",Vector3.new(sideWidth,wallHeight,wallThickness),center*CFrame.new(-(doorWidth+sideWidth)/2,0,-size.Z/2+wallThickness/2),kind.color,Enum.Material.Brick)
+    makePart(model,"FrontWallRight",Vector3.new(sideWidth,wallHeight,wallThickness),center*CFrame.new((doorWidth+sideWidth)/2,0,-size.Z/2+wallThickness/2),kind.color,Enum.Material.Brick)
+    makePart(model,"FrontWallAboveDoor",Vector3.new(doorWidth,math.max(1,wallHeight-7),wallThickness),
+        center*CFrame.new(0,3.5,-size.Z/2+wallThickness/2),kind.color,Enum.Material.Brick)
     makePart(model,"Roof",Vector3.new(size.X+3,1.5,size.Z+3),center*CFrame.new(0,size.Y/2+0.8,0),Color3.fromRGB(75,55,48),Enum.Material.Slate)
-    makePart(model,"FrontDoor",Vector3.new(3,7,0.5),center*CFrame.new(0,-size.Y/2+3.5,-size.Z/2-0.28),Color3.fromRGB(90,55,35),Enum.Material.Wood)
+    local door=makePart(model,"FrontDoor",Vector3.new(doorWidth-0.2,7,0.35),
+        center*CFrame.new(0,-size.Y/2+3.5,-size.Z/2-0.12),Color3.fromRGB(90,55,35),Enum.Material.Wood)
+    door.CanCollide=false
+    local doorPrompt=Instance.new("ProximityPrompt")
+    doorPrompt.ActionText="Open Door"
+    doorPrompt.ObjectText=player.DisplayName.."'s Home"
+    doorPrompt.HoldDuration=0
+    doorPrompt.MaxActivationDistance=10
+    doorPrompt.RequiresLineOfSight=false
+    doorPrompt.Parent=door
+    local doorOpen=false
+    doorPrompt.Triggered:Connect(function(visitor)
+        if visitor.UserId~=player.UserId then return end
+        doorOpen=not doorOpen
+        door.Transparency=doorOpen and 1 or 0
+        doorPrompt.ActionText=doorOpen and "Close Door" or "Open Door"
+    end)
     for _,x in ipairs({-size.X*0.28,size.X*0.28}) do
         makePart(model,"Window",Vector3.new(4,3,0.35),center*CFrame.new(x,1,-size.Z/2-0.3),Color3.fromRGB(105,190,220),Enum.Material.Glass).Transparency=0.25
     end

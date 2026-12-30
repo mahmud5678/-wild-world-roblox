@@ -247,12 +247,46 @@ task.spawn(function()
     end
 end)
 
--- Workplace map markers only; no mission/finish prompts.
+-- Workplace markers double as optional task stations during the matching shift.
+local taskCooldowns = {}
 for _,job in ipairs(jobs) do
     local marker=makePart(jobsFolder,job.id.."_Workplace",Vector3.new(9,1,9),
         CFrame.new(job.place.X,job.place.Y,job.place.Z),Color3.fromRGB(45,125,185),Enum.Material.Neon)
     marker.Transparency=0.35
     marker:SetAttribute("CareerJobId",job.id)
+
+    local prompt=Instance.new("ProximityPrompt")
+    prompt.Name="CompleteCareerTask"
+    prompt.ActionText="Complete Work Task"
+    prompt.ObjectText=job.title
+    prompt.HoldDuration=0.6
+    prompt.MaxActivationDistance=12
+    prompt.RequiresLineOfSight=false
+    prompt.Parent=marker
+    prompt.Triggered:Connect(function(player)
+        local shift=activeShifts[player.UserId]
+        local profile=profiles[player.UserId]
+        local bank=valueOf(player,"Bank")
+        if not shift or not profile or not bank or shift.job.id~=job.id then
+            notify(player,"Start the matching career shift here before completing work tasks.")
+            return
+        end
+        local character=player.Character
+        local root=character and character:FindFirstChild("HumanoidRootPart")
+        if not root or (root.Position-marker.Position).Magnitude>15 then return end
+        local now=os.clock()
+        local last=taskCooldowns[player.UserId] or 0
+        if now-last<15 then
+            notify(player,"Work task cooldown: wait "..math.ceil(15-(now-last)).." seconds.")
+            return
+        end
+        taskCooldowns[player.UserId]=now
+        local reward=math.max(10,math.floor(job.rate*0.25))
+        bank.Value=math.clamp(bank.Value+reward,0,2000000000)
+        profile.totalEarned=math.clamp(profile.totalEarned+reward,0,2000000000)
+        setCareerStats(player)
+        notify(player,"Work task completed: +"..reward.." Bank Credits.")
+    end)
 end
 local bankBuilding=makePart(jobsFolder,"WILD_WORLD_Bank",Vector3.new(34,18,26),CFrame.new(0,8,-155),
     Color3.fromRGB(65,90,125),Enum.Material.Concrete)

@@ -62,6 +62,14 @@ local function setupBank(player)
     account.Name = "BankAccount"
     account.Value = string.format("WW-%08d", player.UserId % 100000000)
     account.Parent = player
+    local earnings = stats:FindFirstChild("JobEarnings") or Instance.new("IntValue")
+    earnings.Name = "JobEarnings"
+    earnings.Value = 0
+    earnings.Parent = stats
+    local rank = stats:FindFirstChild("Rank") or Instance.new("StringValue")
+    rank.Name = "Rank"
+    rank.Value = "Newcomer"
+    rank.Parent = stats
 
     local ok, value = pcall(function()
         return BankStore:GetAsync("bank_" .. player.UserId)
@@ -69,6 +77,12 @@ local function setupBank(player)
     if ok then
         bank.Value = math.clamp(math.floor(tonumber(value) or 0), 0, 2000000000)
         bankLoaded[player.UserId] = true
+        local function refreshRank()
+            local total = earnings.Value
+            rank.Value = total >= 25000 and "Legend" or total >= 10000 and "Executive" or total >= 5000 and "Professional" or total >= 2000 and "Skilled" or total >= 500 and "Worker" or "Newcomer"
+        end
+        earnings.Changed:Connect(refreshRank)
+        refreshRank()
     else
         warn("[WILD WORLD] Bank data failed for " .. player.Name .. ": " .. tostring(value))
         player:Kick("Your bank data could not load. Please rejoin.")
@@ -171,6 +185,8 @@ for _, job in ipairs(jobs) do
         activeJobs[player.UserId] = {id=job.id, reward=job.reward, title=job.title}
         player:SetAttribute("WildWorldActiveJob", job.title)
         player:SetAttribute("WildWorldJobInstructions", job.description)
+        player:SetAttribute("WildWorldJobDestination", job.finish)
+        player:SetAttribute("WildWorldJobReward", job.reward)
         if job.id == "bike" then spawnBike(player) end
         local hint = Instance.new("Hint")
         hint.Text = "JOB STARTED: " .. job.title .. " — " .. job.description
@@ -184,9 +200,14 @@ for _, job in ipairs(jobs) do
         local bank = getBank(player)
         if not bank then return end
         bank.Value = math.clamp(bank.Value + current.reward, 0, 2000000000)
+        local stats = player:FindFirstChild("leaderstats")
+        local earnings = stats and stats:FindFirstChild("JobEarnings")
+        if earnings then earnings.Value = math.clamp(earnings.Value + current.reward, 0, 2000000000) end
         activeJobs[player.UserId] = nil
         player:SetAttribute("WildWorldActiveJob", nil)
         player:SetAttribute("WildWorldJobInstructions", nil)
+        player:SetAttribute("WildWorldJobDestination", nil)
+        player:SetAttribute("WildWorldJobReward", nil)
         local bike = bikes[player.UserId]
         if bike then bike:Destroy(); bikes[player.UserId] = nil end
         local hint = Instance.new("Hint")
@@ -219,4 +240,11 @@ game:BindToClose(function()
     for _, player in ipairs(Players:GetPlayers()) do saveBank(player) end
 end)
 
-print("[WILD WORLD] Job boards, bike delivery and virtual bank loaded.")
+-- Phone map can read the same job markers and player waypoint attributes.
+for _, marker in ipairs(jobFolder:GetChildren()) do
+    if marker.Name:match("_JobDesk$") or marker.Name:match("_Destination$") then
+        marker:SetAttribute("PhoneMapMarker", true)
+    end
+end
+
+print("[WILD WORLD] Job boards, virtual bank, earnings and rank system loaded.")

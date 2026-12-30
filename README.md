@@ -11,6 +11,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WorldGameplay.server.lua`
    - `src/WildWorldJobs.server.lua`
    - `src/WildWorldHomes.server.lua`
+   - `src/WildWorldAvatarCompatibility.server.lua`
    - `src/WildWorldAdmin.server.lua`
 3. Put these as **LocalScripts** in `StarterPlayer > StarterPlayerScripts`:
    - `src/WildWorldMobileControls.client.lua`
@@ -79,7 +80,8 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
   - Elite: 50,000 Credits
 - Higher-ranked roles are locked until the required rank. Beginner roles include bike delivery, Uber driving, farming, house cleaning, restaurant and hotel work. Worker roles add office, mall, hospital cleaning, school support and bus driving. Skilled and higher ranks unlock nursing, mechanics, security, airport, doctor, fire service, construction and pilot careers.
 - Current career pay is per minute and varies by rank and role; the phone displays each role rate. The phone shows each role's rate.
-- Bank balance, career lifetime earnings and rank are saved in the `WildWorldCareer_V2` DataStore. The script attempts to migrate previous saved balances from `WildWorldBank_V1`.
+- Bank balance, career lifetime earnings, rank source data and home ownership are stored together in the `WildWorldCareer_V2` DataStore. The script attempts to migrate previous saved balances from `WildWorldBank_V1`.
+- Home purchases use one atomic `UpdateAsync` operation to deduct the Bank balance and record the new home tier together. If the transaction cannot be saved, the purchase is cancelled and no Credits are charged. Career autosaves preserve the saved home tier.
 - All Credits and bank accounts are fictional game data. This is not a real bank, bKash, Uber service or real-money payment system.
 
 ## Expanded world and jobs\n\n- The current world footprint is 20,000 x 20,000 Roblox studs with regional highway axes and district gateways. Roblox studs are not a literal kilometre unit; this is a large game-scale footprint, not a surveyed 20 km real-world map.\n- Enable Workspace.StreamingEnabled in Studio before testing the expanded map. Distant regions should stream in as players travel. The current build is still a procedural blockout, not a finished detailed 3D city.\n- Added careers include house cleaning, restaurant crew, hotel housekeeping, hospital cleaner, nurse, doctor, school assistant, bus driver, mechanic, mall security, van delivery, firefighter, construction supervisor, hospital manager and airline pilot. These are voluntary timed shifts with fictional Credits, not real jobs or payments.\n\n## Smartphone map
@@ -88,22 +90,11 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - GPS highlights the selected workplace on the map. The map route is a simplified guidance line and not full turn-by-turn street navigation.
 - The old Town Guide delivery mission NPC has been removed so the career system is not based on missions.
 
-## Mobile smartphone, GPS map, job list and ranks
-
-- Add `src/WildWorldPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
-- Players can tap the PHONE button to open an in-game smartphone showing their virtual bank balance, job rank, available jobs and a map.
-- Selecting any of the 14 listed jobs sets a GPS waypoint to that job desk. After accepting the job at its desk, GPS switches to the destination.
-- The phone map shows the island's main road grid and a highlighted route. The route is a simple map-guidance line, not turn-by-turn navigation on every small road.
-- Job earnings accumulate in the `JobEarnings` leaderboard stat and determine rank: Newcomer, Worker, Skilled, Professional, Executive, Legend. Each completed job deposits its listed fictional Credits into the player's virtual Bank.
-- Ranks and job-earnings totals are currently session stats; bank balance is the persistent saved value. A persistent career profile and richer map rendering are future improvements.
-- This is all fictional game currency, not real money, bKash or a real bank.
-
-
 ## Persistent player homes
 
 - Add `src/WildWorldHomes.server.lua` as a **Script** in `ServerScriptService`.
 - Add `src/WildWorldHomesPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
 - Players can open the **HOMES** phone button to buy a Starter Home (5,000 Credits), upgrade to a Family House (15,000 total), then a Luxury Villa (50,000 total).
-- Home ownership is saved in the `WildWorldHomes_V1` DataStore. Players can use **GO TO MY HOME** to teleport to their current home while it is loaded in the server.
+- Home ownership is stored as `homeTier` in the same `WildWorldCareer_V2` DataStore record as the Bank balance. The home purchase transaction deducts Credits and records ownership atomically. Players can use **GO TO MY HOME** to teleport to their current home while it is loaded in the server.
 - Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. The homes are prototype blockout builds; detailed interiors and custom furniture placement are future work.
 - All home prices use fictional in-game Credits only. DataStore access must be enabled for Studio testing.

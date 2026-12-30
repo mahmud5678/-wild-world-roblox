@@ -50,3 +50,11 @@ Player Credits are stored with DataStoreService and autosaved every 60 seconds, 
 ## Important limitations
 
 Roblox Studio is officially available for Windows and macOS, not as a native Android app. These scripts have not yet been assembled or playtested in Roblox Studio. NPC, vehicle, weather and admin systems are prototypes; test them in Studio before publishing. The admin weather commands currently set a Workspace attribute; a weather visual system still needs to consume that attribute.
+
+
+## Native Roblox player avatars
+
+- Add `src/WildWorldAvatarCompatibility.server.lua` as a **Script** in `ServerScriptService`.
+- In **Game Settings → Avatar**, choose **Player Choice** for Avatar Type (and Player Choice for animation type if that option is available). This lets Roblox players join with their supported account avatar style.
+- Do not add a custom model named `StarterCharacter` under `StarterPlayer`, and do not replace the character's `HumanoidDescription`. Either can override a player's own avatar.
+- Roblox's native character loader supplies each player's current avatar, including supported bundles, layered clothing and accessories. The compatibility script marks the character ready after Roblox reports the appearance loaded; it does not clone, save or edit avatar items.

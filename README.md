@@ -10,6 +10,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WorldExpansion.server.lua`
    - `src/WorldGameplay.server.lua`
    - `src/WildWorldJobs.server.lua`
+   - `src/WildWorldCareerNPCs.server.lua`
    - `src/WildWorldHomes.server.lua`
    - `src/WildWorldVehicleSystem.server.lua`
    - `src/WildWorldAvatarCompatibility.server.lua`
@@ -101,6 +102,12 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. The homes are prototype blockout builds; detailed interiors and custom furniture placement are future work.
 - All home prices use fictional in-game Credits only. DataStore access must be enabled for Studio testing.
 
+
+## Career advisor NPCs
+
+- Add `src/WildWorldCareerNPCs.server.lua` as a **Script** in `ServerScriptService`.
+- Ten advisor NPCs appear at the bank, delivery hub, farm, hospital, mall, hotel, airport, workshop, construction office and fire station. Use the nearby **Talk** prompt to open the smartphone career list.
+- NPCs are stationary visual prototypes. Career eligibility, shift start and pay remain controlled by the career server script.
 
 ## Touch vehicle garage prototype
 

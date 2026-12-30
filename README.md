@@ -121,4 +121,4 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Add `src/WildWorldVehicleSystem.server.lua` as a **Script** in `ServerScriptService`.
 - Add `src/WildWorldVehicleGarage.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
 - The in-game GARAGE menu offers a City Bike, Street Car, City Bus and Delivery Van. After spawning, use the on-screen forward/reverse/left/right controls; the player can remove the current vehicle from the garage panel.
-- This is an arcade-style anchored movement prototype using server-validated input, not a finished physics vehicle. It has not been tested in Roblox Studio; seating, collision, slopes and multiplayer replication need Studio playtesting and tuning.
+- This is an arcade-style anchored movement prototype using server-validated input. The server now accepts steering/throttle only from the player actually occupying that vehicle's driver seat. It is not a finished physics vehicle and has not been tested in Roblox Studio; seating, collision, slopes and multiplayer replication need Studio playtesting and tuning.

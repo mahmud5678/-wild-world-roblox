@@ -1,21 +1,22 @@
 # WILD WORLD — Roblox Starter
 
-A starter prototype for a 3D open-world Roblox experience.
+A procedural starter prototype for a 3D open-world Roblox experience.
 
-## Current prototype
-- Island base and surrounding ocean
-- Central town blocks and a small village
-- Northern forest, airport runway, beach, and harbor
-- Player spawn and a simple day/night lighting cycle
+## Included systems
+- Island blockout with hills, ocean, town, village, forest, airport, beach and harbor
+- Simple road markings, windows, street lamps and day/night lighting cycle
+- Town Guide NPC with a basic delivery-mission interaction and Credits reward
+- Town garage that spawns a simple prototype car
+- Touch-friendly sprint button; Roblox's standard mobile movement controls remain enabled
 
-## Run it
-1. Open Roblox Studio on a Windows or macOS computer.
-2. Create a new Baseplate experience.
-3. In Explorer, open ServerScriptService.
-4. Insert a Script and paste the contents of `src/WorldBootstrap.server.lua`.
-5. Press Play to test.
+## Install in Roblox Studio
+1. Create a Baseplate experience.
+2. Put `src/WorldBootstrap.server.lua` and `src/WorldGameplay.server.lua` as separate Scripts in `ServerScriptService`.
+3. Put `src/WildWorldMobileControls.client.lua` as a LocalScript in `StarterPlayer > StarterPlayerScripts`.
+4. Press Play and test the map, NPC prompt, garage prompt and sprint button.
 
-**Important:** Roblox Studio is not available as a native Android app. A phone can edit the repository, but cannot run Roblox Studio to assemble, test, or publish the experience.
+## Important limitations
+Roblox Studio is not available as a native Android app. These scripts are source files and have not yet been run or playtested in Studio. The car and mission are simple prototypes, not finished production systems. The current NPC is a static placeholder; replace it with a rigged character and proper animation before release.
 
-## Next steps
-Add detailed terrain and buildings, then mobile controls, vehicles, missions, weather, and multiplayer systems.
+## Planned improvements
+Detailed terrain and buildings, polished vehicles, NPC pathfinding and mission dialogue, weather, multiplayer balancing and performance optimization.

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WILD WORLD — Open Island</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}
+#brand{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:2px;font-size:clamp(15px,3vw,23px)}
+#sub{font-size:10px;letter-spacing:3px;color:#b9d9e9}
+#stats{position:absolute;top:14px;right:14px;text-align:right;font-size:12px;background:#07152299;padding:9px 12px;border:1px solid #ffffff33;border-radius:12px}
+#tip{position:absolute;top:76px;left:50%;transform:translateX(-50%);font-size:12px;background:#071522aa;padding:8px 12px;border-radius:20px;white-space:nowrap}
+#bottom{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+button{border:1px solid #ffffff55;background:#102b3ddd;color:white;border-radius:12px;padding:10px 13px;font-weight:700;font-size:12px}
+#joy{position:absolute;left:22px;bottom:24px;width:122px;height:122px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;left:35px;top:35px;border-radius:50%;background:#d7f2ffbb;border:2px solid white}
+#look{position:absolute;right:15px;bottom:25px;width:115px;height:120px;pointer-events:auto;touch-action:none}
+#jump{position:absolute;right:24px;bottom:155px;pointer-events:auto}
+#message{position:absolute;left:50%;bottom:165px;transform:translateX(-50%);background:#071522cc;padding:10px 14px;border-radius:12px;display:none;text-align:center;max-width:80vw;font-size:13px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#071522;color:white;font-weight:800;letter-spacing:2px;z-index:5}
+@media(min-width:800px){#joy,#look,#jump{display:none}#tip{top:auto;bottom:20px}}
+</style>
+</head>
+<body>
+<div id="loading">BUILDING WILD WORLD…</div>
+<div id="hud">
+ <div id="brand">WILD WORLD<div id="sub">OPEN ISLAND • WEB PROTOTYPE</div></div>
+ <div id="stats">CREDITS: <b id="credits">0</b><br><span id="weather">CLEAR • DAY</span></div>
+ <div id="tip">Explore the island • WASD / Arrow keys • Drag to look</div>
+ <div id="joy"><div id="knob"></div></div>
+ <div id="look"></div>
+ <button id="jump">JUMP</button>
+ <div id="message"></div>
+ <div id="bottom"><button id="day">DAY / NIGHT</button><button id="rain">WEATHER</button><button id="mission">TALK TO GUIDE</button></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc8e9);scene.fog=new THREE.Fog(0x8bc8e9,100,360);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xc9eaff,0x52633a,2);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d0,2);sun.position.set(-80,130,40);scene.add(sun);
+const mat=(c,rough=1)=>new THREE.MeshStandardMaterial({color:c,roughness:rough});
+const grass=mat(0x4f9a50),darkGrass=mat(0x397744),road=mat(0x343b42),line=mat(0xf0e6b5),wall=mat(0xd8c6a1),roof=mat(0x8d4e3c),glass=mat(0x6eabc2,.5),wood=mat(0x765039),leaf=mat(0x286b3d),trunk=mat(0x60452e),sand=mat(0xd8c18a),water=mat(0x168eb0,.25);
+const box=(x,y,z,sx,sy,sz,m,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);parent.add(o);return o};
+const ground=new THREE.Mesh(new THREE.CircleGeometry(165,80),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.6;scene.add(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),water);sea.rotation.x=-Math.PI/2;sea.position.y=-1.4;scene.add(sea);
+// beaches and hills
+for(let i=0;i<14;i++){let a=i/14*Math.PI*2,x=Math.cos(a)*128,z=Math.sin(a)*128;let h=10+(i%4)*4;let hill=new THREE.Mesh(new THREE.ConeGeometry(22,h,7),darkGrass);hill.position.set(x,h/2-1,z);scene.add(hill)}
+const beach=new THREE.Mesh(new THREE.RingGeometry(132,151,80),sand);beach.rotation.x=-Math.PI/2;beach.position.y=-.48;scene.add(beach);
+// roads
+box(0,.02,0,18,.12,270,road);box(0,.03,0,270,.12,16,road);
+for(let z=-125;z<130;z+=12)box(0,.1,z,.35,.03,5,line);
+for(let x=-125;x<130;x+=12)box(x,.1,0,5,.03,.35,line);
+function house(x,z,w=12,d=10,h=7){let g=new THREE.Group();scene.add(g);box(x,h/2,z,w,h,d,wall,g);let r=box(x,h+1.2,z,w+2,2,d+2,roof,g);r.rotation.z=.0;box(x,h*.35,z+d/2+.08,w*.18,h*.55,.18,wood,g);for(let s of [-1,1])box(x+s*w*.28,h*.63,z+d/2+.1,2,2,.15,glass,g);return g}
+for(let x=-55;x<=55;x+=28)for(let z=-52;z<=52;z+=28){if(Math.abs(x)<18||Math.abs(z)<12)continue;house(x,z,12,10,7)}
+for(let i=0;i<24;i++){let x=-110+(i%6)*9,z=65+Math.floor(i/6)*12;house(x,z,8,7,5)}
+// trees
+for(let i=0;i<115;i++){let a=i*2.399,r=65+(i%7)*7,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<25&&Math.abs(z)<25)continue;let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let t=new THREE.Mesh(new THREE.CylinderGeometry(.5,.8,5,6),trunk);t.position.y=2.5;g.add(t);let crown=new THREE.Mesh(new THREE.ConeGeometry(3.5,8,7),leaf);crown.position.y=8;g.add(crown)}
+// river through eastern side
+const river=new THREE.Mesh(new THREE.BoxGeometry(10,.15,190),water);river.position.set(83,-.25,0);scene.add(river);
+for(let z=-65;z<70;z+=32)box(83,.1,z,13,.35,2,wood);
+// airport runway
+box(-90,.05,-85,75,.2,17,road);for(let x=-122;x<-58;x+=12)box(x,.18,-85,5,.04,.6,line);
+house(-112, -67,20,12,8);box(-112,5,-67,1,10,1,road);
+// harbour pier
+for(let z=100;z<146;z+=5){box(32,.2,z,9,.5,4,wood);for(let x of [28,36])box(x,-1,z, .5,3,.5,trunk)}
+// guide
+const guide=new THREE.Group();guide.position.set(8,0,8);scene.add(guide);let body=new THREE.Mesh(new THREE.CapsuleGeometry(1,2,4,8),mat(0x2564b5));body.position.y=2;guide.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.8,12,10),mat(0xe0b48e));head.position.y=4;guide.add(head);box(8,5.5,8,3,.15,.15,line);
+// player
+const player=new THREE.Group();scene.add(player);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.75,1.5,4,8),mat(0x253f9a));torso.position.y=1.65;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.62,12,10),mat(0xd6a17c));head.position.y=3.1;player.add(head);
+player.position.set(0,0,25);let yaw=0,moveX=0,moveY=0,credits=0,night=false,raining=false,velocityY=0,onGround=true;
+const msg=document.querySelector('#message');function say(t){msg.textContent=t;msg.style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>msg.style.display='none',3500)}
+camera.position.set(0,7,35);
+const joy=document.querySelector('#joy'),knob=document.querySelector('#knob');let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,52/(len||1));moveX=dx*k/52;moveY=dy*k/52;knob.style.transform=`translate(${moveX*40}px,${moveY*40}px)`}function joyEnd(){joyId=null;moveX=moveY=0;knob.style.transform=''}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+let keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+let look=document.querySelector('#look'),lookId=null,lastX=0;look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;look.setPointerCapture(lookId)});look.addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-lastX)*.008;lastX=e.clientX}});look.addEventListener('pointerup',()=>lookId=null);
+let dragging=false,px=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;px=e.clientX}});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-px)*.006;px=e.clientX}});
+document.querySelector('#jump').onclick=()=>{if(onGround){velocityY=9;onGround=false}};
+document.querySelector('#mission').onclick=()=>{if(player.position.distanceTo(guide.position)<16){credits+=100;document.querySelector('#credits').textContent=credits;say('Guide: Welcome to Wild World! Mission complete — +100 Credits.')}else say('Find the Town Guide near the central road first.')};
+document.querySelector('#day').onclick=()=>{night=!night;scene.background.set(night?0x07152c:0x8bc8e9);scene.fog.color.copy(scene.background);sun.intensity=night?.25:2;hemi.intensity=night?.45:2;document.querySelector('#weather').textContent=(raining?'RAIN • ':'CLEAR • ')+(night?'NIGHT':'DAY')};
+let rainGroup=new THREE.Group();scene.add(rainGroup);document.querySelector('#rain').onclick=()=>{raining=!raining;rainGroup.clear();if(raining){let geo=new THREE.BufferGeometry(),arr=[];for(let i=0;i<450;i++)arr.push((Math.random()-.5)*150,Math.random()*55+5,(Math.random()-.5)*150);geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));let drops=new THREE.Points(geo,new THREE.PointsMaterial({color:0xc9e8ff,size:.18}));rainGroup.add(drops)}document.querySelector('#weather').textContent=(raining?'RAIN • ':'CLEAR • ')+(night?'NIGHT':'DAY')};
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-moveY;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;let v=new THREE.Vector3(side,0,forward);if(v.length()>1)v.normalize();let speed=keys.shift?19:12;let dx=(v.x*Math.cos(yaw)-v.z*Math.sin(yaw))*speed*dt,dz=(v.x*Math.sin(yaw)+v.z*Math.cos(yaw))*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x+dx,-145,145);player.position.z=THREE.MathUtils.clamp(player.position.z+dz,-145,145);if(v.length()>.05)player.rotation.y=Math.atan2(dx,dz);velocityY-=24*dt;player.position.y+=velocityY*dt;if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true}let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*11,player.position.y+7,player.position.z+Math.cos(yaw)*11);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+2,player.position.z);renderer.render(scene,camera)}
+animate();document.querySelector('#loading').style.display='none';say('Welcome! Explore the island and meet the Town Guide.');
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>

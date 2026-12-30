@@ -5,6 +5,9 @@
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
+local DataStoreService = game:GetService("DataStoreService")
+local CreditsStore = DataStoreService:GetDataStore("WildWorldPlayerData_V1")
+local loaded = {}
 
 local systems = Workspace:FindFirstChild("WILD_WORLD_GAMEPLAY")
 if systems then systems:Destroy() end
@@ -26,7 +29,24 @@ local function makePart(parent, name, size, cf, color, material)
     return p
 end
 
--- Leaderboard currency for mission rewards
+-- Persistent leaderboard currency. Enable Studio Access to API Services when testing.
+local function savePlayer(player)
+    if not loaded[player.UserId] then return end
+    local stats = player:FindFirstChild("leaderstats")
+    local credits = stats and stats:FindFirstChild("Credits")
+    if not credits then return end
+    local key = "player_" .. player.UserId
+    local value = math.max(0, math.floor(credits.Value))
+    local ok, err = pcall(function()
+        CreditsStore:UpdateAsync(key, function(oldData)
+            local data = typeof(oldData) == "table" and oldData or {}
+            data.Credits = value
+            return data
+        end)
+    end)
+    if not ok then warn("[WILD WORLD] Could not save " .. player.Name .. ": " .. tostring(err)) end
+end
+
 Players.PlayerAdded:Connect(function(player)
     local stats = Instance.new("Folder")
     stats.Name = "leaderstats"
@@ -35,6 +55,46 @@ Players.PlayerAdded:Connect(function(player)
     credits.Name = "Credits"
     credits.Value = 0
     credits.Parent = stats
+
+    local ok, data = pcall(function()
+        return CreditsStore:GetAsync("player_" .. player.UserId)
+    end)
+    if ok then
+        if typeof(data) == "table" and tonumber(data.Credits) then
+            credits.Value = math.clamp(math.floor(data.Credits), 0, 2000000000)
+        end
+        loaded[player.UserId] = true
+    else
+        warn("[WILD WORLD] Credits load failed for " .. player.Name .. ": " .. tostring(data))
+        player:Kick("Your data could not load. Please rejoin so your progress stays safe.")
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    savePlayer(player)
+    loaded[player.UserId] = nil
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(60)
+        for _, player in ipairs(Players:GetPlayers()) do
+            task.spawn(savePlayer, player)
+        end
+    end
+end)
+
+game:BindToClose(function()
+    local pending = 0
+    for _, player in ipairs(Players:GetPlayers()) do
+        pending += 1
+        task.spawn(function()
+            savePlayer(player)
+            pending -= 1
+        end)
+    end
+    local deadline = os.clock() + 25
+    while pending > 0 and os.clock() < deadline do task.wait(0.1) end
 end)
 
 -- Mission giver near the central town

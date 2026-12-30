@@ -102,7 +102,7 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Add `src/WildWorldHomesPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
 - Players can open the **HOMES** phone button to buy a Starter Home (5,000 Credits), upgrade to a Family House (15,000 total), then a Luxury Villa (50,000 total).
 - Home ownership is stored as `homeTier` in the same `WildWorldCareer_V2` DataStore record as the Bank balance. The home purchase transaction deducts Credits and records ownership atomically. Players can use **GO TO MY HOME** to teleport to their current home while it is loaded in the server.
-- Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. Homes now have a floor, separate walls, roof and an owner-controlled front door prompt. Interior layout and collision behaviour still need Studio testing.
+- Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. Homes have a floor, separate walls, roof, owner-controlled front door, basic living-room furniture, kitchen counter/cabinet, bedside table and a warm ceiling light. The closed door blocks entry; opening it temporarily disables collision. Interior layout and collision behaviour still need Studio testing.
 - All home prices use fictional in-game Credits only. DataStore access must be enabled for Studio testing.
 
 

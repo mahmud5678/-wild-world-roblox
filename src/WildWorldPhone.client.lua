@@ -71,8 +71,15 @@ local function updateSummary()
     local bank=stats and stats:FindFirstChild("Bank")
     local rank=stats and stats:FindFirstChild("Rank")
     local earnings=stats and stats:FindFirstChild("JobEarnings")
+    local total=earnings and earnings.Value or 0
+    local thresholds={{"Beginner",0},{"Worker",500},{"Skilled",2500},{"Professional",8000},{"Expert",20000},{"Elite",50000}}
+    local nextRank,nextValue=nil,nil
+    for _,entry in ipairs(thresholds) do
+        if total<entry[2] then nextRank,nextValue=entry[1],entry[2]; break end
+    end
+    local progress=nextRank and ("NEXT: "..nextRank.." at "..nextValue.." ("..math.max(0,nextValue-total).." to go)") or "MAX RANK REACHED"
     summary.Text="BANK: "..tostring(bank and bank.Value or 0).." Credits  |  RANK: "..tostring(rank and rank.Value or "Beginner")..
-        "\nCAREER EARNINGS: "..tostring(earnings and earnings.Value or 0).." Credits"
+        "\nCAREER EARNINGS: "..tostring(total).." Credits\n"..progress
 end
 local function showJobs(data,rank,total)
     allJobs=data or {}; for _,child in ipairs(list:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end

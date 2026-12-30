@@ -31,10 +31,19 @@ local function ball(name, size, pos, color, material)
 end
 
 -- Island ground and ocean
-part("IslandGround", Vector3.new(20000, 18, 20000), Vector3.new(0, -12, 0),
-    Color3.fromRGB(76, 139, 73), Enum.Material.Grass)
-part("Ocean", Vector3.new(22000, 12, 22000), Vector3.new(0, -28, 0),
-    Color3.fromRGB(25, 112, 168), Enum.Material.Water)
+-- Tile the large footprint into Roblox-safe part sizes (max 2,000 studs per tile).
+for x = -9000, 9000, 2000 do
+    for z = -9000, 9000, 2000 do
+        part("IslandGroundTile", Vector3.new(2000, 18, 2000), Vector3.new(x, -12, z),
+            Color3.fromRGB(76, 139, 73), Enum.Material.Grass)
+    end
+end
+for x = -10000, 10000, 2000 do
+    for z = -10000, 10000, 2000 do
+        part("OceanTile", Vector3.new(2000, 12, 2000), Vector3.new(x, -28, z),
+            Color3.fromRGB(25, 112, 168), Enum.Material.Water)
+    end
+end
 
 -- Scenic hills around the outer island
 for i = 1, 14 do
@@ -146,8 +155,10 @@ end
 -- Regional highway network: the playable land footprint is 20,000 x 20,000 studs.
 -- Enable Workspace.StreamingEnabled in Studio so distant regions stream in as players travel.
 local highwayColor = Color3.fromRGB(43, 45, 49)
-part("RegionalHighwayNorthSouth", Vector3.new(42, 1, 19000), Vector3.new(0, -1.7, 0), highwayColor, Enum.Material.Asphalt)
-part("RegionalHighwayEastWest", Vector3.new(19000, 1, 42), Vector3.new(0, -1.7, 0), highwayColor, Enum.Material.Asphalt)
+for offset = -9000, 9000, 1800 do
+    part("RegionalHighwayNorthSouth", Vector3.new(42, 1, 1800), Vector3.new(0, -1.7, offset + 900), highwayColor, Enum.Material.Asphalt)
+    part("RegionalHighwayEastWest", Vector3.new(1800, 1, 42), Vector3.new(offset + 900, -1.7, 0), highwayColor, Enum.Material.Asphalt)
+end
 for offset = -9000, 9000, 300 do
     part("HighwayDashNS", Vector3.new(1, 0.2, 18), Vector3.new(0, -1.1, offset), Color3.fromRGB(245,235,190), Enum.Material.Neon)
     part("HighwayDashEW", Vector3.new(18, 0.2, 1), Vector3.new(offset, -1.1, 0), Color3.fromRGB(245,235,190), Enum.Material.Neon)

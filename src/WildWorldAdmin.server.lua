@@ -69,6 +69,9 @@ local function handleCommand(player,raw)
  else announce("Unknown command. Type help.") end
 end
 commandEvent.OnServerEvent:Connect(handleCommand)
-Players.PlayerAdded:Connect(function(p) p.Chatted:Connect(function(m) handleCommand(p,m) end) end)
+Players.PlayerAdded:Connect(function(p)
+ p.Chatted:Connect(function(m) handleCommand(p,m) end)
+ if isOwner(p) then task.delay(2,function() if p.Parent==Players then announce("[ADMIN] The game admin has joined the server!") end end) end
+end)
 for _,p in ipairs(Players:GetPlayers()) do p.Chatted:Connect(function(m) handleCommand(p,m) end) end
 print("[WILD WORLD] Owner admin loaded.")

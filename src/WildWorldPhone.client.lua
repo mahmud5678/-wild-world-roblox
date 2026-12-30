@@ -51,12 +51,15 @@ for i,mins in ipairs({5,10,20}) do
         for n,button in pairs(durationButtons) do button.BackgroundColor3=n==duration and Color3.fromRGB(30,130,95) or Color3.fromRGB(45,65,85) end
     end)
 end
-local stop=make("TextButton",{Size=UDim2.new(1,-20,0,30),Position=UDim2.fromOffset(10,358),Text="END CURRENT SHIFT",
+local start=make("TextButton",{Size=UDim2.new(1,-20,0,30),Position=UDim2.fromOffset(10,358),Text="START SELECTED CAREER SHIFT",
+    TextColor3=Color3.new(1,1,1),BackgroundColor3=Color3.fromRGB(35,125,85),Font=Enum.Font.GothamBold,TextSize=11},panel)
+make("UICorner",{CornerRadius=UDim.new(0,7)},start)
+local stop=make("TextButton",{Size=UDim2.new(1,-20,0,30),Position=UDim2.fromOffset(10,393),Text="END CURRENT SHIFT",
     TextColor3=Color3.new(1,1,1),BackgroundColor3=Color3.fromRGB(150,65,55),Font=Enum.Font.GothamBold,TextSize=11},panel)
 make("UICorner",{CornerRadius=UDim.new(0,7)},stop)
-local listTitle=make("TextLabel",{Size=UDim2.new(1,-20,0,20),Position=UDim2.fromOffset(10,393),BackgroundTransparency=1,
+local listTitle=make("TextLabel",{Size=UDim2.new(1,-20,0,20),Position=UDim2.fromOffset(10,428),BackgroundTransparency=1,
     Text="CAREERS • LOCKED JOBS NEED HIGHER RANK",TextColor3=Color3.fromRGB(110,210,255),Font=Enum.Font.GothamBold,TextSize=10,TextXAlignment=Enum.TextXAlignment.Left},panel)
-local list=make("ScrollingFrame",{Size=UDim2.new(1,-20,0,137),Position=UDim2.fromOffset(10,415),BackgroundColor3=Color3.fromRGB(27,39,55),
+local list=make("ScrollingFrame",{Size=UDim2.new(1,-20,0,102),Position=UDim2.fromOffset(10,450),BackgroundColor3=Color3.fromRGB(27,39,55),
     BorderSizePixel=0,CanvasSize=UDim2.fromOffset(0,0),ScrollBarThickness=5},panel)
 make("UICorner",{CornerRadius=UDim.new(0,8)},list)
 local layout=make("UIListLayout",{Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder},list)
@@ -92,6 +95,7 @@ end
 local function mapPoint(v) return Vector2.new(math.clamp((v.X+380)/760,0,1)*map.AbsoluteSize.X,math.clamp((v.Z+380)/760,0,1)*map.AbsoluteSize.Y) end
 open.Activated:Connect(function() panel.Visible=not panel.Visible; updateSummary(); if panel.Visible then remote:FireServer("getJobs") end end)
 close.Activated:Connect(function() panel.Visible=false end)
+start.Activated:Connect(function() if not selected then status.Text="First select an unlocked job from the career list."; return end; remote:FireServer("start",selected.id,duration) end)
 stop.Activated:Connect(function() remote:FireServer("stop") end)
 remote.OnClientEvent:Connect(function(kind,a,b,c)
     if kind=="jobs" then showJobs(a,b,c)

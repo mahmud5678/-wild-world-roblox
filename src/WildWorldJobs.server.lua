@@ -203,6 +203,12 @@ remote.OnServerEvent:Connect(function(p,action,a,b)
     local profile=profiles[p.UserId]
     local currentRank=rankIndex[rankFor(profile.totalEarned)] or 0
     if currentRank < job.rank then notify(p,"Locked: "..job.title.." requires "..RANKS[job.rank+1].name.." rank."); return end
+    local character=p.Character
+    local root=character and character:FindFirstChild("HumanoidRootPart")
+    if not root or (root.Position-job.place).Magnitude > 45 then
+        notify(p,"Go to the "..job.title.." workplace marker first, then start your shift.")
+        return
+    end
     local minutes=tonumber(b)
     if minutes~=5 and minutes~=10 and minutes~=20 then notify(p,"Choose a 5, 10 or 20 minute shift."); return end
     local now=os.time()

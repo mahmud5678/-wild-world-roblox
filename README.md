@@ -43,7 +43,7 @@ Player Credits are stored with DataStoreService and autosaved every 60 seconds, 
 
 ## Prototype systems
 
-- Procedural island terrain, roads, town, village, forest, airport, beach and harbor
+- Expanded 20,000 x 20,000-stud world footprint, regional highways, town, village, forest, airport, beach, harbor and district gateways
 - Basic day/night cycle
 - Prototype garage vehicle
 - Mobile sprint control
@@ -75,12 +75,12 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
   - Professional: 8,000 Credits
   - Expert: 20,000 Credits
   - Elite: 50,000 Credits
-- Higher-ranked roles are locked until the required rank. Office and Mall careers unlock at Worker; advanced mall, office and Airport roles unlock at Skilled and above.
-- Current career pay is per minute: Beginner jobs 85–120 Credits; office/mall jobs 125–200; airport roles 195–280. The phone shows each role's rate.
+- Higher-ranked roles are locked until the required rank. Beginner roles include bike delivery, Uber driving, farming, house cleaning, restaurant and hotel work. Worker roles add office, mall, hospital cleaning, school support and bus driving. Skilled and higher ranks unlock nursing, mechanics, security, airport, doctor, fire service, construction and pilot careers.
+- Current career pay is per minute and varies by rank and role; the phone displays each role rate. The phone shows each role's rate.
 - Bank balance, career lifetime earnings and rank are saved in the `WildWorldCareer_V2` DataStore. The script attempts to migrate previous saved balances from `WildWorldBank_V1`.
 - All Credits and bank accounts are fictional game data. This is not a real bank, bKash, Uber service or real-money payment system.
 
-## Smartphone map
+## Expanded world and jobs\n\n- The current world footprint is 20,000 x 20,000 Roblox studs with regional highway axes and district gateways. Roblox studs are not a literal kilometre unit; this is a large game-scale footprint, not a surveyed 20 km real-world map.\n- Enable Workspace.StreamingEnabled in Studio before testing the expanded map. Distant regions should stream in as players travel. The current build is still a procedural blockout, not a finished detailed 3D city.\n- Added careers include house cleaning, restaurant crew, hotel housekeeping, hospital cleaner, nurse, doctor, school assistant, bus driver, mechanic, mall security, van delivery, firefighter, construction supervisor, hospital manager and airline pilot. These are voluntary timed shifts with fictional Credits, not real jobs or payments.\n\n## Smartphone map
 
 - The phone shows Bank balance, career rank, career earnings, available/locked jobs, shift duration controls and a map with a workplace waypoint.
 - GPS highlights the selected workplace on the map. The map route is a simplified guidance line and not full turn-by-turn street navigation.

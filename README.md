@@ -8,6 +8,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
 2. Put these files as separate **Scripts** in `ServerScriptService`:
    - `src/WorldBootstrap.server.lua`
    - `src/WorldExpansion.server.lua`
+   - `src/WorldRegionalTowns.server.lua`
    - `src/WorldGameplay.server.lua`
    - `src/WildWorldJobs.server.lua`
    - `src/WildWorldCareerNPCs.server.lua`
@@ -124,3 +125,10 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Add `src/WildWorldVehicleGarage.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
 - The in-game GARAGE menu offers a City Bike, Street Car, City Bus and Delivery Van. After spawning, use the on-screen forward/reverse/left/right controls; the player can remove the current vehicle from the garage panel.
 - This is an arcade-style anchored movement prototype using server-validated input. The server accepts steering/throttle only from the player occupying that vehicle's driver seat, rejects unknown vehicle types, applies a short spawn cooldown, requires a living character to spawn, and removes the vehicle when its driver character is removed or leaves. It is not a finished physics vehicle and has not been tested in Roblox Studio; seating, collision, slopes and multiplayer replication need Studio playtesting and tuning.
+
+
+## Regional towns expansion
+
+- Add `src/WorldRegionalTowns.server.lua` as a **Script** in `ServerScriptService`, after the two world-generation scripts.
+- The expanded map now includes four regional town layouts: Northgate City, Eastshore Town, Southfield City and Westhaven Town. Each has a street grid, housing/apartment/storefront lots, hospital, police station, school, shopping centre, bus terminal, fire station, fuel station, park, street lighting and a connector road toward the central city.
+- This is a much more complete **greybox/blockout layout**, not a finished 100%-polished city. Buildings are procedural parts; interiors, detailed terrain, traffic, signs/props, NPC crowds, and actual travel/playtesting still need development in Roblox Studio. The 20,000 x 20,000-stud map is still a game-scale world and requires StreamingEnabled for practical testing.

@@ -31,9 +31,9 @@ local function ball(name, size, pos, color, material)
 end
 
 -- Island ground and ocean
-part("IslandGround", Vector3.new(760, 18, 760), Vector3.new(0, -12, 0),
+part("IslandGround", Vector3.new(20000, 18, 20000), Vector3.new(0, -12, 0),
     Color3.fromRGB(76, 139, 73), Enum.Material.Grass)
-part("Ocean", Vector3.new(2200, 12, 2200), Vector3.new(0, -28, 0),
+part("Ocean", Vector3.new(22000, 12, 22000), Vector3.new(0, -28, 0),
     Color3.fromRGB(25, 112, 168), Enum.Material.Water)
 
 -- Scenic hills around the outer island
@@ -140,6 +140,17 @@ for z = -250, 250, 100 do
         light.Range = 18
         light.Parent = lamp
     end
+end
+
+ 
+-- Regional highway network: the playable land footprint is 20,000 x 20,000 studs.
+-- Enable Workspace.StreamingEnabled in Studio so distant regions stream in as players travel.
+local highwayColor = Color3.fromRGB(43, 45, 49)
+part("RegionalHighwayNorthSouth", Vector3.new(42, 1, 19000), Vector3.new(0, -1.7, 0), highwayColor, Enum.Material.Asphalt)
+part("RegionalHighwayEastWest", Vector3.new(19000, 1, 42), Vector3.new(0, -1.7, 0), highwayColor, Enum.Material.Asphalt)
+for offset = -9000, 9000, 300 do
+    part("HighwayDashNS", Vector3.new(1, 0.2, 18), Vector3.new(0, -1.1, offset), Color3.fromRGB(245,235,190), Enum.Material.Neon)
+    part("HighwayDashEW", Vector3.new(18, 0.2, 1), Vector3.new(offset, -1.1, 0), Color3.fromRGB(245,235,190), Enum.Material.Neon)
 end
 
 -- Player spawn

@@ -10,12 +10,14 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WorldExpansion.server.lua`
    - `src/WorldGameplay.server.lua`
    - `src/WildWorldJobs.server.lua`
+   - `src/WildWorldHomes.server.lua`
    - `src/WildWorldAdmin.server.lua`
 3. Put these as **LocalScripts** in `StarterPlayer > StarterPlayerScripts`:
    - `src/WildWorldMobileControls.client.lua`
    - `src/WildWorldAdminPanel.client.lua`
    - `src/WildWorldNotifications.client.lua`
    - `src/WildWorldPhone.client.lua`
+   - `src/WildWorldHomesPhone.client.lua`
 4. In **Game Settings → Security**, enable **Enable Studio Access to API Services** for Studio data-save testing (use a separate test experience where possible).
 5. Test in Roblox Studio before publishing.
 
@@ -95,3 +97,13 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - Job earnings accumulate in the `JobEarnings` leaderboard stat and determine rank: Newcomer, Worker, Skilled, Professional, Executive, Legend. Each completed job deposits its listed fictional Credits into the player's virtual Bank.
 - Ranks and job-earnings totals are currently session stats; bank balance is the persistent saved value. A persistent career profile and richer map rendering are future improvements.
 - This is all fictional game currency, not real money, bKash or a real bank.
+
+
+## Persistent player homes
+
+- Add `src/WildWorldHomes.server.lua` as a **Script** in `ServerScriptService`.
+- Add `src/WildWorldHomesPhone.client.lua` as a **LocalScript** in `StarterPlayer > StarterPlayerScripts`.
+- Players can open the **HOMES** phone button to buy a Starter Home (5,000 Credits), upgrade to a Family House (15,000 total), then a Luxury Villa (50,000 total).
+- Home ownership is saved in the `WildWorldHomes_V1` DataStore. Players can use **GO TO MY HOME** to teleport to their current home while it is loaded in the server.
+- Each server allocates up to 24 temporary home plots to online owners. The home is recreated from the saved ownership data when its owner joins another server. The homes are prototype blockout builds; detailed interiors and custom furniture placement are future work.
+- All home prices use fictional in-game Credits only. DataStore access must be enabled for Studio testing.

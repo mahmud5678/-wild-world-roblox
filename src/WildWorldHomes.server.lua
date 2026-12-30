@@ -67,7 +67,7 @@ local function createHome(player, tier, plotIndex)
     makePart(model,"Roof",Vector3.new(size.X+3,1.5,size.Z+3),center*CFrame.new(0,size.Y/2+0.8,0),Color3.fromRGB(75,55,48),Enum.Material.Slate)
     local door=makePart(model,"FrontDoor",Vector3.new(doorWidth-0.2,7,0.35),
         center*CFrame.new(0,-size.Y/2+3.5,-size.Z/2-0.12),Color3.fromRGB(90,55,35),Enum.Material.Wood)
-    door.CanCollide=false
+    door.CanCollide=true
     local doorPrompt=Instance.new("ProximityPrompt")
     doorPrompt.ActionText="Open Door"
     doorPrompt.ObjectText=player.DisplayName.."'s Home"
@@ -79,7 +79,8 @@ local function createHome(player, tier, plotIndex)
     doorPrompt.Triggered:Connect(function(visitor)
         if visitor.UserId~=player.UserId then return end
         doorOpen=not doorOpen
-        door.Transparency=doorOpen and 1 or 0
+        door.Transparency=doorOpen and 0.35 or 0
+        door.CanCollide=not doorOpen
         doorPrompt.ActionText=doorOpen and "Close Door" or "Open Door"
     end)
     for _,x in ipairs({-size.X*0.28,size.X*0.28}) do
@@ -90,6 +91,14 @@ local function createHome(player, tier, plotIndex)
     makePart(model,"LivingRoomSofa",Vector3.new(8,2,3),center*CFrame.new(-size.X/4,-size.Y/2+2,2),Color3.fromRGB(65,105,145),Enum.Material.Fabric)
     makePart(model,"Table",Vector3.new(4,1,3),center*CFrame.new(size.X/4,-size.Y/2+1.5,2),Color3.fromRGB(115,75,45),Enum.Material.Wood)
     makePart(model,"Bed",Vector3.new(7,1.2,9),center*CFrame.new(size.X/4,-size.Y/2+1.2,size.Z/4),Color3.fromRGB(225,225,235),Enum.Material.Fabric)
+    makePart(model,"KitchenCounter",Vector3.new(7,2.4,2),center*CFrame.new(-size.X/4,-size.Y/2+1.7,size.Z/2-4),Color3.fromRGB(175,180,185),Enum.Material.Marble)
+    makePart(model,"KitchenCabinet",Vector3.new(7,3,1.2),center*CFrame.new(-size.X/4,-size.Y/2+4.1,size.Z/2-4),Color3.fromRGB(120,85,55),Enum.Material.Wood)
+    makePart(model,"BedsideTable",Vector3.new(2.5,2,2.5),center*CFrame.new(size.X/4+5,-size.Y/2+1.5,size.Z/4),Color3.fromRGB(115,75,45),Enum.Material.Wood)
+    local ceilingLight=makePart(model,"CeilingLight",Vector3.new(5,0.25,5),center*CFrame.new(0,size.Y/2-0.3,0),Color3.fromRGB(255,244,205),Enum.Material.Neon)
+    ceilingLight.CanCollide=false
+    local pointLight=Instance.new("PointLight")
+    pointLight.Name="InteriorLight"; pointLight.Brightness=1.4; pointLight.Range=22; pointLight.Color=Color3.fromRGB(255,238,205)
+    pointLight.Parent=ceilingLight
     local sign=makePart(model,"OwnerSign",Vector3.new(10,3,0.5),center*CFrame.new(0,size.Y/2+2,-size.Z/2-2),Color3.fromRGB(25,55,75),Enum.Material.SmoothPlastic)
     local gui=Instance.new("SurfaceGui"); gui.Face=Enum.NormalId.Front; gui.Parent=sign
     local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1

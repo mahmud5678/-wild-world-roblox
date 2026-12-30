@@ -1,81 +1,167 @@
--- WILD WORLD starter map
--- Put this Script in ServerScriptService in Roblox Studio.
+-- WILD WORLD | Map Prototype V2
+-- Install as a Script inside ServerScriptService in Roblox Studio.
+-- This is a procedural blockout: detailed assets and playtesting still need Studio.
 
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
+local Terrain = Workspace.Terrain
+
 local old = Workspace:FindFirstChild("WILD_WORLD_GENERATED")
 if old then old:Destroy() end
-
 local world = Instance.new("Folder")
 world.Name = "WILD_WORLD_GENERATED"
 world.Parent = Workspace
 
-local function part(name, size, pos, color, material)
+local function part(name, size, pos, color, material, parent)
     local p = Instance.new("Part")
     p.Name, p.Size, p.Position = name, size, pos
-    p.Anchored, p.Color = true, color
+    p.Anchored = true
+    p.Color = color
     p.Material = material or Enum.Material.SmoothPlastic
-    p.Parent = world
+    p.TopSurface = Enum.SurfaceType.Smooth
+    p.BottomSurface = Enum.SurfaceType.Smooth
+    p.Parent = parent or world
     return p
 end
 
-part("Island", Vector3.new(700,12,700), Vector3.new(0,-8,0), Color3.fromRGB(75,145,75), Enum.Material.Grass)
-part("Ocean", Vector3.new(1800,8,1800), Vector3.new(0,-19,0), Color3.fromRGB(25,115,175), Enum.Material.Water)
-part("MainRoadNS", Vector3.new(26,1,620), Vector3.new(0,0,0), Color3.fromRGB(55,55,55), Enum.Material.Asphalt)
-part("MainRoadEW", Vector3.new(620,1,26), Vector3.new(0,0,0), Color3.fromRGB(55,55,55), Enum.Material.Asphalt)
-
--- Town
-for x=-3,3 do
- for z=-2,2 do
-  if x~=0 and z~=0 then
-   local h=18+((x*x+z*z)%4)*9
-   part("TownBuilding",Vector3.new(34,h,34),Vector3.new(x*58,h/2,z*58),Color3.fromRGB(155,165,180),Enum.Material.Concrete)
-  end
- end
+local function ball(name, size, pos, color, material)
+    local p = part(name, size, pos, color, material)
+    p.Shape = Enum.PartType.Ball
+    return p
 end
 
--- Village
-for i=1,12 do
- local x=-210-((i-1)%3)*48
- local z=-180+math.floor((i-1)/3)*95
- part("VillageHouse",Vector3.new(30,20,28),Vector3.new(x,10,z),Color3.fromRGB(218,190,145),Enum.Material.WoodPlanks)
- part("Roof",Vector3.new(34,5,32),Vector3.new(x,22,z),Color3.fromRGB(120,55,45),Enum.Material.Slate)
+-- Island ground and ocean
+part("IslandGround", Vector3.new(760, 18, 760), Vector3.new(0, -12, 0),
+    Color3.fromRGB(76, 139, 73), Enum.Material.Grass)
+part("Ocean", Vector3.new(2200, 12, 2200), Vector3.new(0, -28, 0),
+    Color3.fromRGB(25, 112, 168), Enum.Material.Water)
+
+-- Scenic hills around the outer island
+for i = 1, 14 do
+    local angle = (i / 14) * math.pi * 2
+    local x, z = math.cos(angle) * 300, math.sin(angle) * 300
+    local radius = 48 + (i % 3) * 14
+    ball("GreenHill", Vector3.new(radius * 2, 75 + (i % 4) * 12, radius * 2),
+        Vector3.new(x, 18, z), Color3.fromRGB(67, 119, 65), Enum.Material.Grass)
 end
 
--- Northern forest
-for i=1,65 do
- local x=-285+((i*47)%570)
- local z=-285+((i*83)%120)
- local h=12+(i%5)*2
- part("TreeTrunk",Vector3.new(4,h,4),Vector3.new(x,h/2,z),Color3.fromRGB(95,65,40),Enum.Material.Wood)
- local crown=part("TreeCrown",Vector3.new(15,18,15),Vector3.new(x,h+7,z),Color3.fromRGB(35,115,55),Enum.Material.Grass)
- crown.Shape=Enum.PartType.Ball
+-- Main road network
+local road = Color3.fromRGB(48, 49, 52)
+part("MainRoadNorthSouth", Vector3.new(28, 1, 640), Vector3.new(0, -2, 0), road, Enum.Material.Asphalt)
+part("MainRoadEastWest", Vector3.new(640, 1, 28), Vector3.new(0, -2, 0), road, Enum.Material.Asphalt)
+for z = -280, 280, 35 do
+    part("RoadDash", Vector3.new(1, 0.2, 15), Vector3.new(0, -1.35, z),
+        Color3.fromRGB(245, 235, 190), Enum.Material.Neon)
+end
+for x = -280, 280, 35 do
+    part("RoadDash", Vector3.new(15, 0.2, 1), Vector3.new(x, -1.35, 0),
+        Color3.fromRGB(245, 235, 190), Enum.Material.Neon)
 end
 
--- Airport
-part("AirportRunway",Vector3.new(260,1,48),Vector3.new(225,0,105),Color3.fromRGB(45,45,48),Enum.Material.Asphalt)
-part("AirportTerminal",Vector3.new(75,18,32),Vector3.new(220,9,165),Color3.fromRGB(190,200,210),Enum.Material.Concrete)
-for i=-5,5 do
- part("RunwayMarking",Vector3.new(3,0.2,20),Vector3.new(225+i*20,0.7,105),Color3.fromRGB(245,245,235),Enum.Material.Neon)
+-- Town buildings with simple window panels
+for x = -3, 3 do
+    for z = -2, 2 do
+        if x ~= 0 and z ~= 0 then
+            local h = 24 + ((x*x + z*z) % 4) * 10
+            local bx, bz = x * 58, z * 58
+            part("TownBuilding", Vector3.new(34, h, 34), Vector3.new(bx, h/2 - 2, bz),
+                Color3.fromRGB(145 + (x % 2) * 18, 158, 174), Enum.Material.Concrete)
+            for floor = 1, math.floor(h / 9) do
+                for side = -1, 1, 2 do
+                    part("Window", Vector3.new(0.4, 4, 6),
+                        Vector3.new(bx + side * 17.25, floor * 9 - 1, bz),
+                        Color3.fromRGB(105, 190, 220), Enum.Material.Glass)
+                    part("Window", Vector3.new(6, 4, 0.4),
+                        Vector3.new(bx, floor * 9 - 1, bz + side * 17.25),
+                        Color3.fromRGB(105, 190, 220), Enum.Material.Glass)
+                end
+            end
+        end
+    end
 end
 
--- Beach and harbor
-part("Beach",Vector3.new(560,2,65),Vector3.new(0,-1,300),Color3.fromRGB(225,205,145),Enum.Material.Sand)
-part("HarborPier",Vector3.new(18,3,105),Vector3.new(125,0,345),Color3.fromRGB(110,80,55),Enum.Material.WoodPlanks)
+-- Village homes and yards
+for i = 1, 12 do
+    local x = -215 - ((i - 1) % 3) * 48
+    local z = -180 + math.floor((i - 1) / 3) * 95
+    part("VillageHouse", Vector3.new(30, 20, 28), Vector3.new(x, 8, z),
+        Color3.fromRGB(218, 190, 145), Enum.Material.WoodPlanks)
+    part("VillageRoof", Vector3.new(34, 5, 32), Vector3.new(x, 20.5, z),
+        Color3.fromRGB(120, 55, 45), Enum.Material.Slate)
+    part("FrontDoor", Vector3.new(5, 10, 0.5), Vector3.new(x, 3, z - 14.3),
+        Color3.fromRGB(90, 55, 35), Enum.Material.Wood)
+end
 
-local spawn=Instance.new("SpawnLocation")
-spawn.Name="WorldSpawn"
-spawn.Size=Vector3.new(12,1,12)
-spawn.Position=Vector3.new(0,2,0)
-spawn.Anchored=true
-spawn.Neutral=true
-spawn.Parent=world
+-- Forest with trunks and leafy crowns
+for i = 1, 90 do
+    local x = -285 + ((i * 47) % 570)
+    local z = -300 + ((i * 83) % 125)
+    local h = 13 + (i % 5) * 2
+    part("TreeTrunk", Vector3.new(4, h, 4), Vector3.new(x, h/2 - 2, z),
+        Color3.fromRGB(95, 65, 40), Enum.Material.Wood)
+    ball("TreeCrown", Vector3.new(17, 20, 17), Vector3.new(x, h + 6, z),
+        Color3.fromRGB(35, 112 + (i % 3) * 8, 54), Enum.Material.Grass)
+end
+
+-- Airport, runway and control tower
+part("AirportRunway", Vector3.new(280, 1, 54), Vector3.new(225, -2, 115),
+    Color3.fromRGB(43, 44, 47), Enum.Material.Asphalt)
+part("AirportTerminal", Vector3.new(82, 20, 34), Vector3.new(220, 8, 180),
+    Color3.fromRGB(190, 202, 210), Enum.Material.Concrete)
+part("ControlTower", Vector3.new(14, 42, 14), Vector3.new(285, 19, 170),
+    Color3.fromRGB(165, 180, 190), Enum.Material.Metal)
+part("TowerGlass", Vector3.new(16, 8, 16), Vector3.new(285, 40, 170),
+    Color3.fromRGB(90, 180, 220), Enum.Material.Glass)
+for i = -5, 5 do
+    part("RunwayCenterMark", Vector3.new(3, 0.2, 20), Vector3.new(225 + i * 22, -1.35, 115),
+        Color3.fromRGB(245, 245, 235), Enum.Material.Neon)
+end
+
+-- Southern beach and harbor
+part("Beach", Vector3.new(590, 3, 75), Vector3.new(0, -2, 310),
+    Color3.fromRGB(225, 205, 145), Enum.Material.Sand)
+part("HarborPier", Vector3.new(20, 3, 115), Vector3.new(130, -1, 355),
+    Color3.fromRGB(110, 80, 55), Enum.Material.WoodPlanks)
+for i = 1, 4 do
+    part("PierPost", Vector3.new(3, 12, 3), Vector3.new(120 + i * 7, -5, 400),
+        Color3.fromRGB(85, 60, 40), Enum.Material.Wood)
+end
+
+-- Street lamps along the main roads
+for z = -250, 250, 100 do
+    for _, side in ipairs({-1, 1}) do
+        local x = side * 20
+        part("LampPole", Vector3.new(1, 13, 1), Vector3.new(x, 4, z),
+            Color3.fromRGB(65, 65, 70), Enum.Material.Metal)
+        local lamp = part("Lamp", Vector3.new(4, 1, 4), Vector3.new(x, 11, z),
+            Color3.fromRGB(255, 230, 150), Enum.Material.Neon)
+        local light = Instance.new("PointLight")
+        light.Brightness = 1.2
+        light.Range = 18
+        light.Parent = lamp
+    end
+end
+
+-- Player spawn
+local spawn = Instance.new("SpawnLocation")
+spawn.Name = "WorldSpawn"
+spawn.Size = Vector3.new(12, 1, 12)
+spawn.Position = Vector3.new(0, 1, 0)
+spawn.Anchored = true
+spawn.Neutral = true
+spawn.Parent = world
+
+-- Lighting defaults and day/night cycle
+Lighting.ClockTime = 9
+Lighting.Brightness = 2
+Lighting.EnvironmentDiffuseScale = 0.5
+Lighting.EnvironmentSpecularScale = 0.5
 
 task.spawn(function()
- while true do
-  Lighting.ClockTime=(Lighting.ClockTime+0.03)%24
-  task.wait(1)
- end
+    while true do
+        Lighting.ClockTime = (Lighting.ClockTime + 0.025) % 24
+        task.wait(1)
+    end
 end)
 
-print("WILD WORLD starter map generated.")
+print("WILD WORLD Map Prototype V2 generated.")

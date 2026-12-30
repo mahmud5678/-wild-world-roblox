@@ -97,59 +97,6 @@ game:BindToClose(function()
     while pending > 0 and os.clock() < deadline do task.wait(0.1) end
 end)
 
--- Mission giver near the central town
-local npc = Instance.new("Model")
-npc.Name = "TownGuide"
-npc.Parent = systems
-local base = CFrame.new(34, 0, 32)
-local torso = makePart(npc, "Torso", Vector3.new(3, 4, 1.5), base * CFrame.new(0, 4, 0),
-    Color3.fromRGB(40, 95, 160), Enum.Material.Fabric)
-local head = makePart(npc, "Head", Vector3.new(2, 2, 2), base * CFrame.new(0, 7, 0),
-    Color3.fromRGB(230, 190, 155), Enum.Material.SmoothPlastic)
-local leftArm = makePart(npc, "LeftArm", Vector3.new(1, 3, 1), base * CFrame.new(-2, 4, 0),
-    Color3.fromRGB(230, 190, 155))
-local rightArm = makePart(npc, "RightArm", Vector3.new(1, 3, 1), base * CFrame.new(2, 4, 0),
-    Color3.fromRGB(230, 190, 155))
-local leftLeg = makePart(npc, "LeftLeg", Vector3.new(1, 3, 1), base * CFrame.new(-0.8, 1, 0),
-    Color3.fromRGB(35, 45, 65))
-local rightLeg = makePart(npc, "RightLeg", Vector3.new(1, 3, 1), base * CFrame.new(0.8, 1, 0),
-    Color3.fromRGB(35, 45, 65))
-local npcHumanoid = Instance.new("Humanoid")
-npcHumanoid.DisplayName = "Town Guide"
-npcHumanoid.Parent = npc
-local promptPart = makePart(npc, "MissionPromptPart", Vector3.new(1, 1, 1),
-    base * CFrame.new(0, 8.5, 0), Color3.new(1,1,1))
-promptPart.Transparency = 1
-promptPart.CanCollide = false
-local prompt = Instance.new("ProximityPrompt")
-prompt.ActionText = "Accept / Finish"
-prompt.ObjectText = "Town Guide — Delivery Mission"
-prompt.HoldDuration = 0.5
-prompt.MaxActivationDistance = 12
-prompt.Parent = promptPart
-
-local active = {}
-prompt.Triggered:Connect(function(player)
-    local stats = player:FindFirstChild("leaderstats")
-    local credits = stats and stats:FindFirstChild("Credits")
-    if not credits then return end
-    if active[player.UserId] then
-        active[player.UserId] = nil
-        credits.Value += 100
-        prompt.ActionText = "Accept / Finish"
-    else
-        active[player.UserId] = true
-        prompt.ActionText = "Talk to finish"
-        task.delay(90, function()
-            if active[player.UserId] then active[player.UserId] = nil end
-        end)
-    end
-end)
-
-Players.PlayerRemoving:Connect(function(player)
-    active[player.UserId] = nil
-end)
-
 -- Simple drivable display car. VehicleSeat reads keyboard/gamepad/touch vehicle input.
 local garage = makePart(systems, "GarageMarker", Vector3.new(18, 1, 18), CFrame.new(95, -1, 35),
     Color3.fromRGB(70, 120, 75), Enum.Material.Grass)

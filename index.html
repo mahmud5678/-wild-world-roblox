@@ -35,7 +35,9 @@ button{border:1px solid #ffffff55;background:#102b3ddd;color:white;border-radius
  <div id="bottom"><button id="day">DAY / NIGHT</button><button id="rain">WEATHER</button><button id="mission">TALK TO GUIDE</button></div>
 </div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+(async()=>{
+try {
+const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.160.0/build/three.module.js'));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc8e9);scene.fog=new THREE.Fog(0x8bc8e9,100,360);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;document.body.appendChild(renderer.domElement);
@@ -85,5 +87,15 @@ let rainGroup=new THREE.Group();scene.add(rainGroup);document.querySelector('#ra
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-moveY;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+moveX;let v=new THREE.Vector3(side,0,forward);if(v.length()>1)v.normalize();let speed=keys.shift?19:12;let dx=(v.x*Math.cos(yaw)-v.z*Math.sin(yaw))*speed*dt,dz=(v.x*Math.sin(yaw)+v.z*Math.cos(yaw))*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x+dx,-145,145);player.position.z=THREE.MathUtils.clamp(player.position.z+dz,-145,145);if(v.length()>.05)player.rotation.y=Math.atan2(dx,dz);velocityY-=24*dt;player.position.y+=velocityY*dt;if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true}let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*11,player.position.y+7,player.position.z+Math.cos(yaw)*11);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+2,player.position.z);renderer.render(scene,camera)}
 animate();document.querySelector('#loading').style.display='none';say('Welcome! Explore the island and meet the Town Guide.');
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+} catch(err) {
+ const screen=document.querySelector('#loading');
+ screen.style.display='grid';
+ screen.style.padding='28px';
+ screen.style.textAlign='center';
+ screen.style.lineHeight='1.7';
+ screen.innerHTML='GAME LOAD FAILED<br><small style="font-weight:400;letter-spacing:0">Chrome could not load the 3D engine. Check internet connection, turn off Data Saver for this page, then reload. If it continues, the CDN may be blocked.</small><br><button onclick="location.reload()">RELOAD</button>';
+ console.error('WILD WORLD load error:',err);
+}
+})();
 </script>
 </body></html>

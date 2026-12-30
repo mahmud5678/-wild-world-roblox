@@ -131,27 +131,27 @@ for townIndex, town in ipairs(towns) do
         Vector3.new(cx, -0.8, cz), Color3.fromRGB(185, 185, 170), Enum.Material.Concrete)
     makePart(district, "PlazaGarden", Vector3.new(70, 1.2, 65),
         Vector3.new(cx, -0.1, cz), C.grass, Enum.Material.Grass)
-    building(district, "RegionalHospital", cx - 560, cz - 560, 100, 75, 42,
+    building(district, "RegionalHospital", cx - 1080, cz - 1080, 100, 75, 42,
         Color3.fromRGB(225, 230, 230), Color3.fromRGB(175, 55, 60))
-    building(district, "PoliceStation", cx + 560, cz - 560, 85, 65, 30,
+    building(district, "PoliceStation", cx + 1080, cz - 1080, 85, 65, 30,
         Color3.fromRGB(175, 190, 205), Color3.fromRGB(35, 55, 85))
-    building(district, "SchoolCampus", cx - 560, cz + 560, 110, 75, 28,
+    building(district, "SchoolCampus", cx - 1080, cz + 1080, 110, 75, 28,
         Color3.fromRGB(220, 195, 145), Color3.fromRGB(145, 65, 45))
-    building(district, "ShoppingCentre", cx + 560, cz + 560, 115, 85, 34,
+    building(district, "ShoppingCentre", cx + 1080, cz + 1080, 115, 85, 34,
         Color3.fromRGB(195, 205, 195), Color3.fromRGB(45, 105, 75))
-    building(district, "BusTerminal", cx, cz + 760, 100, 65, 24,
+    building(district, "BusTerminal", cx, cz + 1080, 100, 65, 24,
         Color3.fromRGB(120, 165, 185), Color3.fromRGB(45, 80, 105))
-    building(district, "FireStation", cx + 760, cz, 78, 62, 26,
+    building(district, "FireStation", cx + 1080, cz, 78, 62, 26,
         Color3.fromRGB(195, 75, 55), Color3.fromRGB(100, 35, 35))
-    building(district, "FuelStation", cx - 760, cz, 75, 55, 15,
+    building(district, "FuelStation", cx - 1080, cz, 75, 55, 15,
         Color3.fromRGB(210, 210, 195), Color3.fromRGB(45, 95, 150))
 
     -- Park, trees, benches and street lighting.
     makePart(district, "TownPark", Vector3.new(170, 1, 125),
-        Vector3.new(cx + 760, -0.7, cz + 760), C.grass, Enum.Material.Grass)
+        Vector3.new(cx + 1080, -0.7, cz + 1080), C.grass, Enum.Material.Grass)
     for i = 1, 12 do
-        local tx = cx + 690 + ((i * 37) % 135)
-        local tz = cz + 710 + ((i * 29) % 95)
+        local tx = cx + 1010 + ((i * 37) % 135)
+        local tz = cz + 1030 + ((i * 29) % 95)
         makePart(district, "ParkTreeTrunk", Vector3.new(3, 12, 3),
             Vector3.new(tx, 5, tz), Color3.fromRGB(95, 65, 40), Enum.Material.Wood)
         local crown = makePart(district, "ParkTreeCrown", Vector3.new(15, 17, 15),
@@ -169,14 +169,14 @@ for townIndex, town in ipairs(towns) do
         light.Parent = bulb
     end
 
-    makeSign(district, town.name, Vector3.new(cx, 26, cz - 1010), 60)
+    makeSign(district, town.name, Vector3.new(cx, 26, cz - 1250), 60)
     print("[WILD WORLD] Generated regional district: " .. town.name)
 end
 
 -- Rural connector roads link each regional town back to the central city.
 for _, town in ipairs(towns) do
     local c = town.center
-    local length = 5200
+    local length = 6200
     local axisX = math.abs(c.X) > 0
     local roadSize = axisX and Vector3.new(length, 1, 34) or Vector3.new(34, 1, length)
     local midpoint = c / 2

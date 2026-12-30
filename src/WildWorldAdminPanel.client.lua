@@ -5,7 +5,6 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local player=Players.LocalPlayer
 if string.lower(player.Name)~="nadim19686" then return end
 local event=ReplicatedStorage:WaitForChild("WildWorldAdminCommand")
-local announcements=ReplicatedStorage:WaitForChild("WildWorldAdminAnnouncement")
 local gui=Instance.new("ScreenGui"); gui.Name="WildWorldOwnerPanel"; gui.ResetOnSpawn=false; gui.Parent=player:WaitForChild("PlayerGui")
 local open=Instance.new("TextButton"); open.Size=UDim2.fromOffset(112,42); open.Position=UDim2.new(1,-124,0,16); open.BackgroundColor3=Color3.fromRGB(28,35,48); open.TextColor3=Color3.new(1,1,1); open.Text="OWNER"; open.TextScaled=true; open.Parent=gui
 Instance.new("UICorner",open).CornerRadius=UDim.new(0,10)
@@ -22,6 +21,4 @@ local function send() local s=string.gsub(input.Text,"^%s+",""); if s~="" then e
 open.Activated:Connect(function() panel.Visible=not panel.Visible end)
 close.Activated:Connect(function() panel.Visible=false end)
 run.Activated:Connect(send)
-local toast=Instance.new("TextLabel"); toast.Size=UDim2.new(0.9,0,0,48); toast.Position=UDim2.new(0.05,0,0,68); toast.BackgroundColor3=Color3.fromRGB(30,40,55); toast.TextColor3=Color3.new(1,1,1); toast.TextScaled=true; toast.TextWrapped=true; toast.Visible=false; toast.Parent=gui
-announcements.OnClientEvent:Connect(function(message) toast.Text=tostring(message); toast.Visible=true; task.delay(5,function() toast.Visible=false end) end)
 input.FocusLost:Connect(function(enter) if enter then send() end end)

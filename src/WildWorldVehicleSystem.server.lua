@@ -11,6 +11,7 @@ remote.Name="WildWorldVehicleEvent"; remote.Parent=ReplicatedStorage
 local folder=Workspace:FindFirstChild("WILD_WORLD_VEHICLES") or Instance.new("Folder")
 folder.Name="WILD_WORLD_VEHICLES"; folder.Parent=Workspace
 local active={}
+local lastSpawn={}
 local definitions={
  bike={label="City Bike",speed=28,turn=95,color=Color3.fromRGB(235,165,35),width=3,length=7},
  car={label="Street Car",speed=42,turn=72,color=Color3.fromRGB(35,135,220),width=7,length=13},
@@ -27,7 +28,9 @@ local function build(player,kind)
  local old=active[player.UserId]; if old and old.model then old.model:Destroy() end
  local model=Instance.new("Model");model.Name=player.Name.."_"..d.label:gsub("%s","");model.Parent=folder
  local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
- local base=root and (root.CFrame*CFrame.new(0,0,-14)) or CFrame.new(95,4,58)
+ local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+ if not root or not humanoid or humanoid.Health<=0 then return end
+ local base=root.CFrame*CFrame.new(0,0,-14)
  local _,yaw,_=base:ToOrientation()
  base=CFrame.new(base.Position.X,4,base.Position.Z)*CFrame.Angles(0,yaw,0)
  local chassis=part(model,"Chassis",Vector3.new(d.width,1,d.length),base,d.color,Enum.Material.Metal)
@@ -54,7 +57,10 @@ local function build(player,kind)
 end
 remote.OnServerEvent:Connect(function(player,action,a,b)
  if action=="spawn" then
-  if typeof(a)~="string" then return end
+  if typeof(a)~="string" or not definitions[a] then return end
+  local now=os.clock()
+  if now-(lastSpawn[player.UserId] or 0)<2 then return end
+  lastSpawn[player.UserId]=now
   build(player,a)
  elseif action=="input" then
   local v=active[player.UserId];if not v or typeof(a)~="number" or typeof(b)~="number" then return end
@@ -86,5 +92,19 @@ RunService.Heartbeat:Connect(function(dt)
   end
  end
 end)
-Players.PlayerRemoving:Connect(function(p) local v=active[p.UserId];if v and v.model then v.model:Destroy() end;active[p.UserId]=nil end)
+local function clearVehicle(player)
+ local v=active[player.UserId]
+ if v then
+  if v.seat and v.seat.Occupant then v.seat.Occupant.Sit=false end
+  if v.model then v.model:Destroy() end
+ end
+ active[player.UserId]=nil
+end
+Players.PlayerRemoving:Connect(function(p) clearVehicle(p);lastSpawn[p.UserId]=nil end)
+Players.PlayerAdded:Connect(function(p)
+ p.CharacterRemoving:Connect(function() clearVehicle(p) end)
+end)
+for _,p in ipairs(Players:GetPlayers()) do
+ p.CharacterRemoving:Connect(function() clearVehicle(p) end)
+end
 print("[WILD WORLD] Arcade fleet loaded: bike, car, bus, delivery van.")

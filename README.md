@@ -9,6 +9,7 @@ WILD WORLD is being developed as a Roblox experience. This repository contains R
    - `src/WorldBootstrap.server.lua`
    - `src/WorldExpansion.server.lua`
    - `src/WorldGameplay.server.lua`
+   - `src/WildWorldJobs.server.lua`
    - `src/WildWorldAdmin.server.lua`
 3. Put these as **LocalScripts** in `StarterPlayer > StarterPlayerScripts`:
    - `src/WildWorldMobileControls.client.lua`
@@ -59,3 +60,13 @@ Roblox Studio is officially available for Windows and macOS, not as a native And
 - In **Game Settings → Avatar**, choose **Player Choice** for Avatar Type (and Player Choice for animation type if that option is available). This lets Roblox players join with their supported account avatar style.
 - Do not add a custom model named `StarterCharacter` under `StarterPlayer`, and do not replace the character's `HumanoidDescription`. Either can override a player's own avatar.
 - Roblox's native character loader supplies each player's current avatar, including supported bundles, layered clothing and accessories. The compatibility script marks the character ready after Roblox reports the appearance loaded; it does not clone, save or edit avatar items.
+
+
+## Jobs, bike delivery and virtual bank
+
+- Add `src/WildWorldJobs.server.lua` as a **Script** in `ServerScriptService`.
+- Job boards are placed around the town for Ride Driver (Uber-style in-game ride task), Bike Delivery, Office Assistant, Mall Staff, Airport Crew and Farm Worker. Start a job at its blue desk and finish it at the green destination marker.
+- Bike Delivery spawns a prototype bike at the courier desk. The VehicleSeat input is intended to use Roblox's built-in touch/keyboard vehicle controls; this prototype must be tested and improved in Studio.
+- Job rewards are fictional **WILD WORLD Credits**, deposited into the player's in-game Bank balance. Each player receives an in-game account label and persistent bank balance.
+- This is not a real bank account, bKash account, Uber service, or real-money payment system. No real payment or financial information is collected.
+- Enable Studio API Services for DataStore testing. Bank data uses its own DataStore name, separate from the Credits balance.

@@ -36,6 +36,8 @@ Owner username: `nadim19686`. In the game, the owner sees an **OWNER** button. T
 - `announce message` — announce to the server
 - `gift username amount` — add Credits to an online player
 - `setcredits username amount` — set online player's Credits
+- `giftbank username amount` — add fictional Bank Credits and save the balance
+- `setbank username amount` — set an online player's fictional Bank balance and save it
 - `speed username 30` — set WalkSpeed (16–100)
 - `jump username 80` — set JumpPower (25–150)
 - `heal username`, `respawn username`
